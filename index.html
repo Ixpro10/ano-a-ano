@@ -45,6 +45,7 @@ label{font-weight:600;font-size:14px;display:grid;gap:4px}
 .status{font-family:"Archivo Black",sans-serif;font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 8px}
 .panel{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:14px}
 .reveal{background:var(--sun);color:#16121a;border-radius:18px;padding:20px;text-align:center}
+.reveal .hint{font-size:12px;opacity:.75;margin-top:8px}
 .reveal .yr{font-family:"Archivo Black",sans-serif;font-size:72px;line-height:1}
 .reveal .tt{font-weight:700;font-size:20px}
 .tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--line)}
@@ -272,7 +273,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const store={get(k,d){try{const v=localStorage.getItem('aaa.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('aaa.'+k,JSON.stringify(v))}catch(e){}}};
-let EDS=[],BB=[],POOL=[],LAT=[],mine=store.get('mine',[]),over=store.get('over',{}),maps=store.get('maps',{}),openIn=store.get('open','ytm');
+let OFF={},SKUS={},offP=null,EDS=[],BB=[],POOL=[],LAT=[],mine=store.get('mine',[]),over=store.get('over',{}),maps=store.get('maps',{}),openIn=store.get('open','ytm');
 let camOK=false,cur=null,player=null,ytReady=false,stream=null,shown=200;
 const dbg=m=>{const e=$('#dbg');if(!e)return;const d=new Date();e.textContent=(String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')+' '+m+'\n'+e.textContent).slice(0,3000)};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)};
@@ -303,9 +304,16 @@ function resolve0(text){
  if(ed){
   const key=ed+':'+num;
   if(maps[key])return{song:{...maps[key]},label:'Carta '+num+' · asignada por ti',key};
+  const sku=(ed.match(/(?:^|-)([a-z]{4}\d{4})$/)||[])[1];
+  if(sku){const O=OFF[sku],oc=O&&O.c[num];
+   if(oc)return{song:{artist:oc[0],title:oc[1],year:oc[2],sp:oc[3],pv:oc[4]?'https://p.scdn.co/mp3-preview/'+oc[4]:'',off:1},label:O.n+' · carta '+num};
+  }
   const E=EDS.find(e=>e.key===ed);
   const c=E&&E.cards[num];
   if(c)return{song:{artist:c[0],title:c[1],year:c[2],yt:c[3]},label:E.name+' · carta '+num};
+  if(sku){const S=SKUS[sku],sc=S&&S.c[num];
+   if(sc)return{song:{artist:'',title:'',year:'',sp:sc,off:1},label:S.n+' · carta '+num+' · suena con Spotify'};
+   if(!offP)return{missing:true,key,label:'Cargando ediciones… vuelve a escanear'};}
   return{missing:true,key,label:(E?E.name:'Edición "'+ed+'"')+' · carta '+num};
  }
  let aa=null;try{aa=new URL(text).searchParams.get('aa')}catch(e){}
@@ -327,11 +335,11 @@ function show(r){
  const s=r.song;
  $('#status').textContent='¿De qué año es?';
  $('#sub').textContent=framed?'Abre la canción, pon el teléfono boca abajo y adivina. Luego revela la respuesta.':'Buscando el fragmento…';
- const ext='<a class="btn'+(framed?' main':'')+'" id="bExt" href="'+esc(s.q?'https://music.youtube.com/search?q='+encodeURIComponent(s.q):playUrl(s))+'" target="_blank" rel="noopener">Abrir en '+(openIn==='yt'?'YouTube':'YouTube Music')+'</a>';
+ const ext=s.sp&&!s.yt&&(!s.title||srcMode==='sp')?'<a class="btn'+(framed?' main':'')+'" id="bExt" href="https://open.spotify.com/track/'+esc(s.sp)+'" target="_blank" rel="noopener">Abrir en Spotify</a>':'<a class="btn'+(framed?' main':'')+'" id="bExt" href="'+esc(s.q?'https://music.youtube.com/search?q='+encodeURIComponent(s.q):playUrl(s))+'" target="_blank" rel="noopener">Abrir en '+(openIn==='yt'?'YouTube':'YouTube Music')+'</a>';
  const emb=framed?'':'<button class="main" id="bArm" disabled>'+(trig()==='count'?'Escuchar (cuenta atrás)':trig()!=='tap'?'Toca y pon el teléfono boca abajo':'Escuchar')+'</button><button id="bAgain" hidden>Otra vez</button><button id="bPP" hidden>Pausa</button>';
  $('#ctrl').innerHTML=emb+ext+(s.title?'<button class="sun" id="bRev">Revelar</button>':'')+'<button id="bNext">Siguiente carta</button>';
- if(emb){clip.prep(s);const lbl=$('#bArm').textContent;$('#bArm').textContent='Cargando fragmento…';clip.ready.then(()=>{const b=$('#bArm');if(b&&!clip.armed){b.disabled=false;b.textContent=lbl}});$('#sub').textContent=trig()==='gyro'||trig()==='cam'?'Toca el botón y pon el teléfono boca abajo: la canción empieza sola.':'Toca Escuchar cuando estén listos.';$('#bArm').onclick=()=>clip.arm();$('#bAgain').onclick=()=>clip.go();$('#bPP').onclick=()=>clip.toggle()}else spin(true);
- if($('#bRev'))$('#bRev').onclick=()=>{$('#rev').innerHTML='<div class="reveal"><div class="yr">'+esc(s.year||'¿?')+'</div><div class="tt">'+esc(s.title)+'</div><div>'+esc(s.artist)+'</div></div>';$('#bRev').remove()};
+ if(emb){clip.prep(s);const lbl=$('#bArm').textContent;$('#bArm').textContent='Cargando fragmento…';clip.ready.then(()=>{const b=$('#bArm');if(b&&!clip.armed){b.disabled=false;b.textContent=lbl}});$('#sub').textContent=s.sp&&!s.title&&srcMode!=='sp'?'Esta edición solo suena con Spotify: vincúlalo en Ajustes, o toca “Abrir en Spotify”.':trig()==='gyro'||trig()==='cam'?'Toca el botón y pon el teléfono boca abajo: la canción empieza sola.':'Toca Escuchar cuando estén listos.';$('#bArm').onclick=()=>clip.arm();$('#bAgain').onclick=()=>clip.go();$('#bPP').onclick=()=>clip.toggle()}else spin(true);
+ if($('#bRev'))$('#bRev').onclick=()=>{$('#rev').innerHTML='<div class="reveal"><div class="yr">'+esc(s.year||'¿?')+'</div><div class="tt">'+esc(s.title)+'</div><div>'+esc(s.artist)+'</div>'+(s.off?'<div class="hint">Año según Spotify: si la carta dice otro, vale el de la carta.</div>':'')+'</div>';$('#bRev').remove()};
  $('#bNext').onclick=()=>{clip.stop();$('#pPlay').hidden=true;$('#status').textContent='Escanea una carta';$('#sub').textContent=camOK?'Apunta la cámara al código QR.':'Saca una foto de la siguiente carta.';spin(false);if(camOK)startCam()};
 }
 function assignForm(key){
@@ -406,9 +414,9 @@ function watchTilt(cb){let seen=false,live=true;const on=e=>{if(e.beta==null)ret
 
 const clip={s:null,src:null,uri:null,mode:null,timer:null,left:0,paused:false,armed:false,job:0,off:null,
  prep(s){this.stop();this.s=s;this.src=null;this.uri=null;this.mode=null;const j=++this.job;
-  const pv=async()=>{if(!s.title)return false;try{const u=s._pv||(s._pv=await itunes(s));dbg('Adelanto Apple: '+(u?'encontrado':'no encontrado'));if(j===this.job&&u){this.src=u;this.mode='au';au.src=u;au.load();return true}}catch(e){dbg('Adelanto Apple: error '+e)}return false};
+  const pv=async()=>{if(s.pv){this.src=s.pv;this.mode='au';au.src=s.pv;au.load();dbg('Adelanto oficial (Spotify)');return true}if(!s.title)return false;try{const u=s._pv||(s._pv=await itunes(s));dbg('Adelanto Apple: '+(u?'encontrado':'no encontrado'));if(j===this.job&&u){this.src=u;this.mode='au';au.src=u;au.load();return true}}catch(e){dbg('Adelanto Apple: error '+e)}return false};
   this.ready=(async()=>{
-   if(srcMode==='sp'){try{const u=s._sp||(s._sp=await SP.find(s));dbg('Spotify: '+(u||'canción no encontrada'));if(j===this.job&&u){this.uri=u;this.mode='sp';dbg('Modo: sp');return}}catch(e){dbg('Spotify error: '+e);if(e==='login'||e==='premium')toast(spErr(e))}}
+   if(srcMode==='sp'){try{const u=s.sp?'spotify:track:'+s.sp:(s._sp||(s._sp=await SP.find(s)));dbg('Spotify: '+(u||'canción no encontrada'));if(j===this.job&&u){this.uri=u;this.mode='sp';dbg('Modo: sp');return}}catch(e){dbg('Spotify error: '+e);if(e==='login'||e==='premium')toast(spErr(e))}}
    if(srcMode==='yt'&&s.yt&&!isIOS){this.mode='yt';return}
    if(await pv())return;
    if(j===this.job)this.mode=s.yt?'yt':'none';dbg('Modo: '+this.mode)})();
@@ -439,7 +447,7 @@ const clip={s:null,src:null,uri:null,mode:null,timer:null,left:0,paused:false,ar
   if(this.mode==='sp'){au.pause();try{await SP.play(this.uri,ytStart*1000);dbg('Spotify: play enviado');this.count();navigator.vibrate?.(80)}catch(e){dbg('Spotify play error: '+e);spin(false);$('#sub').textContent=spErr(e)}return}
   if(this.mode==='au'){au.loop=false;if(au.src!==this.src)au.src=this.src;try{au.currentTime=0}catch(e){}au.muted=false;au.volume=1;try{if(au.paused)await au.play();dbg('Reproduciendo adelanto'+(isIOS?' (iOS)':''))}catch(e){dbg('Play falló: '+e.name+' '+e.message);this.blocked();return}this.count();navigator.vibrate?.(80);return}
   if(this.mode==='yt'&&!framed){au.pause();playEmbed(this.s.yt,false);this.count();navigator.vibrate?.(80);return}
-  au.pause();spin(false);$('#sub').textContent='No encontré un fragmento para esta canción: ábrela en YouTube Music.';$('#bExt')?.classList.add('main');
+  au.pause();spin(false);$('#sub').textContent=this.s&&this.s.sp&&!this.s.title?'Esta edición solo suena con Spotify: vincúlalo en Ajustes o toca “Abrir en Spotify”.':'No encontré un fragmento para esta canción: ábrela en YouTube Music.';$('#bExt')?.classList.add('main');
  },
  blocked(){spin(false);$('#sub').textContent='El navegador bloqueó el sonido: toca “Otra vez”.'},
  count(){this.left=(clipLen===0&&this.mode==='au')?30:(clipLen||9999);this.tick()},
@@ -611,12 +619,14 @@ $('#sMM').value=cardMM;$('#sMM').onchange=e=>{cardMM=+e.target.value;store.set('
 $('#sYts').value=ytStart;$('#sYts').onchange=e=>{ytStart=+e.target.value||0;store.set('yts',ytStart)};
 $('#sOpen').value=openIn;$('#sOpen').onchange=e=>{openIn=e.target.value;store.set('open',openIn)};
 $('#modeNote').textContent=framed?'Aquí dentro de Claude la canción se abre en la app de YouTube Music. En la versión publicada en GitHub Pages suena un fragmento dentro de la app, con cámara en vivo.':'Para el botón que abre la canción fuera de la app.';
-function renderSettings(){$('#eds').innerHTML=EDS.map(e=>'<tr><td>'+esc(e.name)+'</td><td><code>'+esc(e.key)+'</code></td><td>'+Object.keys(e.cards).length+'</td></tr>').join('');$('#mapCnt').textContent=Object.keys(maps).length+' cartas asignadas en este equipo.'}
+function renderSettings(){const row=(n,k,c)=>'<tr><td>'+esc(n)+'</td><td><code>'+esc(k)+'</code></td><td>'+c+'</td></tr>';$('#eds').innerHTML=Object.entries(OFF).map(([k,e])=>row(e.n,k,Object.keys(e.c).length)).join('')+EDS.map(e=>row(e.name,e.key,Object.keys(e.cards).length)).join('')+Object.entries(SKUS).map(([k,e])=>row(e.n+' (solo Spotify)',k,Object.keys(e.c).length)).join('');$('#mapCnt').textContent=Object.keys(maps).length+' cartas asignadas en este equipo.'}
 
 /* ---------- start ---------- */
 (async()=>{
  await SP.handleReturn();route();loadYT();
  try{const [a,b,c,d]=await Promise.all(['hitster','billboard','pool','latam'].map(n=>fetch('data/'+n+'.json').then(r=>r.json())));EDS=a;BB=b;POOL=c;LAT=d}catch(e){toast('No se pudieron cargar los datos')}
+ Promise.all(['official','skus'].map(n=>fetch('data/'+n+'.json').then(r=>r.json()))).then(([o,k])=>{OFF=o;SKUS=k;offP=1;renderSettings()}).catch(e=>dbg('Ediciones oficiales: '+e));
+ try{}catch(e){toast('No se pudieron cargar los datos')}
  renderSettings();route();
  if(window.claude?.use){try{dl=await claude.use('downloads');if(dl)$('#bSave').hidden=false}catch(e){}}
 })();
