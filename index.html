@@ -180,7 +180,8 @@ textarea{width:100%;min-height:140px;font:14px ui-monospace,monospace;border-rad
  <h2 style="font-size:36px;margin-bottom:8px">Imprimir cartas nuevas</h2>
  <p class="note">Salen las canciones del filtro de la pestaña Canciones (por ejemplo, Origen: Pool 4 por año). Frente negro con QR; reverso de color con artista arriba, año grande y título abajo. Las hojas van en espejo para imprimir a doble cara volteando por el lado largo. Mide una carta original y elige el mismo tamaño para mezclarlas.</p>
  <div class="row" style="margin-block:14px">
-  <button class="main" id="bPrint">Imprimir</button>
+  <button class="main" id="bPdf">Descargar PDF</button>
+  <button id="bPrint">Imprimir</button>
   <button id="bSave" hidden>Descargar hoja para imprimir</button>
   <button id="bCopyHtml">Copiar HTML de la hoja</button>
   <label style="flex-direction:row;display:flex;align-items:center;gap:8px">Tamaño<select id="sMM" style="width:auto"><option value="55">5,5 cm</option><option value="60">6 cm</option><option value="65">6,5 cm</option><option value="70">7 cm</option></select></label>
@@ -557,6 +558,49 @@ function renderPreview(){const L=filtered(),per=Math.floor(202/(cardMM+2))*Math.
 $('#bPrint').onclick=()=>{const w=framed?null:window.open('','_blank');if(w){w.document.write(sheetHtml(filtered()));w.document.close();setTimeout(()=>w.print(),400)}else toast('Aquí no se puede imprimir directo: usa Descargar o Copiar HTML')};
 $('#bCopyHtml').onclick=async()=>{try{await navigator.clipboard.writeText(sheetHtml(filtered()));toast('HTML copiado: pégalo en un archivo .html y ábrelo para imprimir')}catch(e){toast('No se pudo copiar')}};
 let dl=null;
+/* ---------- PDF: vector cards drawn with jsPDF (lazy-loaded) ---------- */
+function loadPdfLib(){return window.jspdf?Promise.resolve():new Promise((ok,ko)=>{const t=document.createElement('script');t.src='lib/jspdf.umd.min.js';t.onload=ok;t.onerror=ko;document.head.append(t)})}
+const lat1=s=>String(s??'').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/…/g,'...').normalize('NFC').split('').map(c=>c.charCodeAt(0)<256?c:(c.normalize('NFD')[0].charCodeAt(0)<256?c.normalize('NFD')[0]:'')).join('');
+const hex=c=>{if(c.length===4)c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16))};
+async function buildPdf(L,onProg){
+ await loadPdfLib();
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),S=cardMM,G=2,pt=2.8346;
+ const cols=Math.floor(202/(S+G)),rows=Math.floor(289/(S+G)),per=cols*rows;
+ const x0=(210-(cols*S+(cols-1)*G))/2,y0=(297-(rows*S+(rows-1)*G))/2;
+ const pos=(i,mirror)=>{const r=Math.floor(i/cols),c=i%cols;return [x0+(mirror?cols-1-c:c)*(S+G),y0+r*(S+G)]};
+ const fit=(txt,font,style,size,maxW,maxL)=>{let z=size,lines;do{doc.setFont(font,style);doc.setFontSize(z);lines=doc.splitTextToSize(txt,maxW);z-=.5}while(lines.length>maxL&&z>6);return lines};
+ let first=true;
+ for(let p=0;p<L.length;p+=per){
+  const g=L.slice(p,p+per);
+  if(!first)doc.addPage();first=false;
+  g.forEach((s,i)=>{const [x,y]=pos(i,false);
+   doc.setFillColor(13,11,16);doc.roundedRect(x,y,S,S,S*.06,S*.06,'F');
+   doc.setDrawColor(42,37,48);doc.setLineWidth(S*.004);for(let r=S*.46;r>S*.3;r-=S*.022)doc.circle(x+S/2,y+S/2,r,'S');
+   const b=S*.56,bx=x+(S-b)/2,by=y+(S-b)/2;doc.setFillColor(255,255,255);doc.roundedRect(bx,by,b,b,b*.08,b*.08,'F');
+   const q=qrcode(0,'M');q.addData(cardUrl(s));q.make();const n=q.getModuleCount(),m=S*.5/n,qx=x+S*.25,qy=y+S*.25;doc.setFillColor(0,0,0);
+   for(let r=0;r<n;r++){let c=0;while(c<n){if(q.isDark(r,c)){let e=c;while(e+1<n&&q.isDark(r,e+1))e++;doc.rect(qx+c*m,qy+r*m,(e-c+1)*m+.01,m+.01,'F');c=e+1}else c++}}
+   doc.setFont('helvetica','normal');doc.setFontSize(S*.05*pt);doc.setTextColor(108,100,116);doc.text(lat1('Año a Año'),x+S/2,y+S*.94,{align:'center'});
+  });
+  doc.addPage();
+  g.forEach((s,i)=>{const [x,y]=pos(i,true),[bg,fg]=PAL[(p+i)%PAL.length];
+   doc.setFillColor(...hex(bg));doc.roundedRect(x,y,S,S,S*.06,S*.06,'F');doc.setTextColor(...hex(fg));
+   const w=S*.84,a=fit(lat1(s.artist),'helvetica','bold',S*.085*pt,w,3);doc.text(a,x+S/2,y+S*.16,{align:'center',baseline:'top'});
+   doc.setFont('helvetica','bold');doc.setFontSize(S*.3*pt);doc.text(String(s.year),x+S/2,y+S*.5,{align:'center',baseline:'middle'});
+   const t=fit(lat1(s.title),'helvetica','italic',S*.08*pt,w,3);doc.setFont('helvetica','italic');doc.text(t,x+S/2,y+S*.86,{align:'center',baseline:'bottom'});
+  });
+  onProg&&onProg(Math.min(p+per,L.length),L.length);await new Promise(r=>setTimeout(r,0));
+ }
+ return doc;
+}
+$('#bPdf').onclick=async()=>{
+ const L=filtered();if(!L.length){toast('No hay canciones en el filtro');return}
+ const b=$('#bPdf'),t=b.textContent;b.disabled=true;
+ try{const doc=await buildPdf(L,(i,n)=>b.textContent='Generando… '+i+'/'+n);const name='cartas-ano-a-ano-'+L.length+'.pdf';
+  if(framed){if(!dl)throw 'nodl';await dl.save({filename:name,data:doc.output('blob')})}else doc.save(name);
+  toast('PDF listo: '+Math.ceil(L.length/(Math.floor(202/(cardMM+2))*Math.floor(289/(cardMM+2))))*2+' páginas')}
+ catch(e){console.error('PDF',e,e&&e.stack);toast(e==='nodl'?'Aquí no se pueden descargar archivos: usa la app publicada':'No se pudo generar el PDF')}
+ b.disabled=false;b.textContent=t;
+};
 $('#bSave').onclick=async()=>{try{await dl.save({filename:'cartas-ano-a-ano.html',data:sheetHtml(filtered())});toast('Hoja descargada: ábrela e imprime')}catch(e){toast('Descarga cancelada')}};
 
 {const st=document.createElement('style');st.textContent=CARDCSS;document.head.append(st)}
