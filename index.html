@@ -92,7 +92,7 @@ textarea{width:100%;min-height:140px;font:14px ui-monospace,monospace;border-rad
     <div class="grid" id="srcOpts" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))">
      <button data-src="pv">Adelanto en la app<br><small class="note">Sin cuenta</small></button>
      <button data-src="sp">Spotify<br><small class="note">Necesita Premium</small></button>
-     <button data-src="yt">YouTube en la app<br><small class="note">Sin cuenta</small></button>
+     <button data-src="yt">YouTube en la app<br><small class="note">Sin cuenta · en iPhone usa el adelanto</small></button>
     </div>
     <div id="spBox" hidden style="display:grid;gap:10px">
      <p class="note" style="margin:0" id="spState"></p>
@@ -270,9 +270,9 @@ function show(r){
  $('#status').textContent='¿De qué año es?';
  $('#sub').textContent=framed?'Abre la canción, pon el teléfono boca abajo y adivina. Luego revela la respuesta.':'Buscando el fragmento…';
  const ext='<a class="btn'+(framed?' main':'')+'" id="bExt" href="'+esc(s.q?'https://music.youtube.com/search?q='+encodeURIComponent(s.q):playUrl(s))+'" target="_blank" rel="noopener">Abrir en '+(openIn==='yt'?'YouTube':'YouTube Music')+'</a>';
- const emb=framed?'':'<button class="main" id="bArm">'+(how!=='tap'?'Toca y pon el teléfono boca abajo':'Escuchar')+'</button><button id="bAgain" hidden>Otra vez</button><button id="bPP" hidden>Pausa</button>';
+ const emb=framed?'':'<button class="main" id="bArm" disabled>'+(how!=='tap'?'Toca y pon el teléfono boca abajo':'Escuchar')+'</button><button id="bAgain" hidden>Otra vez</button><button id="bPP" hidden>Pausa</button>';
  $('#ctrl').innerHTML=emb+ext+(s.title?'<button class="sun" id="bRev">Revelar</button>':'')+'<button id="bNext">Siguiente carta</button>';
- if(emb){clip.prep(s);$('#sub').textContent=how!=='tap'?'Toca el botón y pon el teléfono boca abajo: la canción empieza sola.':'Toca Escuchar cuando estén listos.';$('#bArm').onclick=()=>clip.arm();$('#bAgain').onclick=()=>clip.go();$('#bPP').onclick=()=>clip.toggle()}else spin(true);
+ if(emb){clip.prep(s);const lbl=$('#bArm').textContent;$('#bArm').textContent='Cargando fragmento…';clip.ready.then(()=>{const b=$('#bArm');if(b&&!clip.armed){b.disabled=false;b.textContent=lbl}});$('#sub').textContent=how!=='tap'?'Toca el botón y pon el teléfono boca abajo: la canción empieza sola.':'Toca Escuchar cuando estén listos.';$('#bArm').onclick=()=>clip.arm();$('#bAgain').onclick=()=>clip.go();$('#bPP').onclick=()=>clip.toggle()}else spin(true);
  if($('#bRev'))$('#bRev').onclick=()=>{$('#rev').innerHTML='<div class="reveal"><div class="yr">'+esc(s.year||'¿?')+'</div><div class="tt">'+esc(s.title)+'</div><div>'+esc(s.artist)+'</div></div>';$('#bRev').remove()};
  $('#bNext').onclick=()=>{clip.stop();$('#pPlay').hidden=true;$('#status').textContent='Escanea una carta';$('#sub').textContent=camOK?'Apunta la cámara al código QR.':'Saca una foto de la siguiente carta.';spin(false);if(camOK)startCam()};
 }
@@ -286,7 +286,7 @@ const spin=on=>$('#disc').classList.toggle('spin',!!on);
    Mobile browsers only let audio start from a tap. Flow: scan -> preload the clip -> tap "arm" (starts the
    audio element muted, asks iOS for motion permission) -> phone face down -> unmute and play from 0. */
 const au=new Audio();au.preload='auto';au.playsInline=true;
-let clipLen=store.get('len',15),ytStart=store.get('yts',45),how=store.get('how','cam'),srcMode=store.get('src',null);
+let clipLen=store.get('len',15),ytStart=store.get('yts',45),isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),how=store.get('how',null)||(isIOS?'gyro':'cam'),srcMode=store.get('src',null);
 const norm=x=>String(x||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\(.*?\)|\[.*?\]/g,'').replace(/[^a-z0-9]/g,'');
 function jsonp(url){return new Promise((ok,ko)=>{const cb='cb'+Math.random().toString(36).slice(2),t=document.createElement('script');const end=()=>{delete window[cb];t.remove();clearTimeout(to)};const to=setTimeout(()=>{end();ko('timeout')},7000);window[cb]=d=>{end();ok(d)};t.onerror=()=>{end();ko('err')};t.src=url+'&callback='+cb;document.head.append(t)})}
 async function itunes(s){
@@ -351,15 +351,16 @@ const clip={s:null,src:null,uri:null,mode:null,timer:null,left:0,paused:false,ar
   const pv=async()=>{if(!s.title)return false;try{const u=s._pv||(s._pv=await itunes(s));dbg('Adelanto Apple: '+(u?'encontrado':'no encontrado'));if(j===this.job&&u){this.src=u;this.mode='au';au.src=u;au.load();return true}}catch(e){dbg('Adelanto Apple: error '+e)}return false};
   this.ready=(async()=>{
    if(srcMode==='sp'){try{const u=s._sp||(s._sp=await SP.find(s));dbg('Spotify: '+(u||'canción no encontrada'));if(j===this.job&&u){this.uri=u;this.mode='sp';dbg('Modo: sp');return}}catch(e){dbg('Spotify error: '+e);if(e==='login'||e==='premium')toast(spErr(e))}}
-   if(srcMode==='yt'&&s.yt){this.mode='yt';return}
+   if(srcMode==='yt'&&s.yt&&!isIOS){this.mode='yt';return}
    if(await pv())return;
    if(j===this.job)this.mode=s.yt?'yt':'none';dbg('Modo: '+this.mode)})();
   dbg('Fuente elegida: '+srcMode+' · inicio: '+how+' · '+navigator.userAgent.replace(/^Mozilla\/5.0 /,'').slice(0,90));
  },
  async arm(){
   const b=$('#bArm');
-  if(srcMode!=='sp'){if(this.mode!=='au')au.src=this.src||silence;au.muted=true;au.play().then(()=>dbg('Audio desbloqueado'),e=>dbg('Audio NO desbloqueado: '+e.name))}
-  if(this.mode==='yt'||(srcMode==='yt'&&this.s.yt))playEmbed(this.s.yt,true);
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(srcMode!=='sp'){if(this.mode!=='au')au.src=this.src||silence;au.loop=true;au.muted=true;try{au.currentTime=0}catch(e){}au.play().then(()=>dbg('Audio desbloqueado'),e=>dbg('Audio NO desbloqueado: '+e.name))}
+  if(this.mode==='yt')playEmbed(this.s.yt,true);
   if(how==='tap'){this.go();return}
   this.armed=true;b.textContent='Esperando… pon el teléfono boca abajo';b.disabled=true;
   if(!$('#bNow')){const n=document.createElement('button');n.id='bNow';n.textContent='Sonar ya';n.onclick=()=>{n.remove();this.go()};b.after(n)}
@@ -377,7 +378,7 @@ const clip={s:null,src:null,uri:null,mode:null,timer:null,left:0,paused:false,ar
   $('#bArm')&&($('#bArm').hidden=true);$('#bAgain').hidden=false;$('#bPP').hidden=false;$('#bPP').textContent='Pausa';
   clearTimeout(this.timer);this.paused=false;spin(true);
   if(this.mode==='sp'){au.pause();try{await SP.play(this.uri,ytStart*1000);dbg('Spotify: play enviado');this.count();navigator.vibrate?.(80)}catch(e){dbg('Spotify play error: '+e);spin(false);$('#sub').textContent=spErr(e)}return}
-  if(this.mode==='au'){if(au.src!==this.src)au.src=this.src;au.muted=false;au.currentTime=0;try{await au.play();dbg('Reproduciendo adelanto')}catch(e){dbg('Play falló: '+e.name+' '+e.message);this.blocked();return}this.count();navigator.vibrate?.(80);return}
+  if(this.mode==='au'){au.loop=false;if(au.src!==this.src)au.src=this.src;try{au.currentTime=0}catch(e){}au.muted=false;au.volume=1;try{if(au.paused)await au.play();dbg('Reproduciendo adelanto'+(isIOS?' (iOS)':''))}catch(e){dbg('Play falló: '+e.name+' '+e.message);this.blocked();return}this.count();navigator.vibrate?.(80);return}
   if(this.mode==='yt'&&!framed){au.pause();playEmbed(this.s.yt,false);this.count();navigator.vibrate?.(80);return}
   au.pause();spin(false);$('#sub').textContent='No encontré un fragmento para esta canción: ábrela en YouTube Music.';$('#bExt')?.classList.add('main');
  },
@@ -386,7 +387,7 @@ const clip={s:null,src:null,uri:null,mode:null,timer:null,left:0,paused:false,ar
  tick(){clearTimeout(this.timer);$('#sub').textContent=clipLen?'Suena el fragmento · '+this.left+' s':'Sonando';if(clipLen&&this.left<=0){this.pause();$('#sub').textContent='Fin del fragmento. Revela la respuesta o escúchala otra vez.';return}this.timer=setTimeout(()=>{if(!this.paused)this.left--;this.tick()},1000)},
  pause(){this.paused=true;au.pause();if(this.mode==='sp')SP.pause();try{player&&player.pauseVideo()}catch(e){}spin(false);const b=$('#bPP');if(b)b.textContent='Seguir'},
  toggle(){if(!this.mode||this.mode==='none')return;if(this.paused){if(this.left<=0){this.go();return}this.paused=false;this.mode==='au'?au.play():this.mode==='sp'?SP.resume():player.playVideo();spin(true);$('#bPP').textContent='Pausa';this.tick()}else this.pause()},
- stop(){const wasSp=this.mode==='sp'&&!this.paused&&this.timer;this.job++;this.armed=false;if(this.off){this.off();this.off=null}clearTimeout(this.timer);this.timer=null;this.paused=false;au.pause();if(wasSp)SP.pause();try{player&&player.stopVideo()}catch(e){}spin(false)}
+ stop(){au.loop=false;const wasSp=this.mode==='sp'&&!this.paused&&this.timer;this.job++;this.armed=false;if(this.off){this.off();this.off=null}clearTimeout(this.timer);this.timer=null;this.paused=false;au.pause();if(wasSp)SP.pause();try{player&&player.stopVideo()}catch(e){}spin(false)}
 };
 
 /* ---------- sound source setup (shown before the first game) ---------- */
@@ -497,7 +498,7 @@ $('#bSave').onclick=async()=>{try{await dl.save({filename:'cartas-ano-a-ano.html
 {const st=document.createElement('style');st.textContent=CARDCSS;document.head.append(st)}
 $('#sMM').value=cardMM;$('#sMM').onchange=e=>{cardMM=+e.target.value;store.set('mm',cardMM);renderPreview()};
 /* ---------- settings ---------- */
-$('#sFlip').value=how;$('#sFlip').onchange=e=>{how=e.target.value;store.set('how',how)};$('#bSrc').onclick=()=>{location.hash='jugar';setup(true)};$('#sLen').value=clipLen;$('#sLen').onchange=e=>{clipLen=+e.target.value;store.set('len',clipLen)};$('#sYts').value=ytStart;$('#sYts').onchange=e=>{ytStart=+e.target.value||0;store.set('yts',ytStart)};
+$('#sFlip').value=how;if(isIOS)$('#sFlip').insertAdjacentHTML('afterend','<small class="note">En iPhone la cámara puede silenciar el sonido: recomendamos el sensor de movimiento.</small>');$('#sFlip').onchange=e=>{how=e.target.value;store.set('how',how)};$('#bSrc').onclick=()=>{location.hash='jugar';setup(true)};$('#sLen').value=clipLen;$('#sLen').onchange=e=>{clipLen=+e.target.value;store.set('len',clipLen)};$('#sYts').value=ytStart;$('#sYts').onchange=e=>{ytStart=+e.target.value||0;store.set('yts',ytStart)};
 $('#sOpen').value=openIn;$('#sOpen').onchange=e=>{openIn=e.target.value;store.set('open',openIn)};
 $('#modeNote').textContent=framed?'Aquí dentro de Claude la canción se abre en la app de YouTube Music. En la versión publicada en GitHub Pages suena un fragmento dentro de la app, con cámara en vivo.':'El fragmento suena dentro de la app. Este botón es solo para abrir la canción completa.';
 function renderSettings(){$('#eds').innerHTML=EDS.map(e=>'<tr><td>'+esc(e.name)+'</td><td><code>'+esc(e.key)+'</code></td><td>'+Object.keys(e.cards).length+'</td></tr>').join('');$('#mapCnt').textContent=Object.keys(maps).length+' cartas asignadas en este equipo.'}
