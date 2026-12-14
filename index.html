@@ -127,6 +127,7 @@ textarea{width:100%;min-height:140px;font:14px ui-monospace,monospace;border-rad
     <div class="row" id="ctrl"></div>
     <div id="rev"></div>
     <div id="assign"></div>
+    <details id="dbgBox"><summary class="note">Diagnóstico (si no suena, mándame una captura de esto)</summary><pre id="dbg" style="font-size:12px;white-space:pre-wrap;margin:6px 0 0"></pre></details>
    </div>
    <details style="margin-top:14px"><summary class="note">Pegar un enlace o código a mano</summary>
     <form id="fManual" class="row" style="margin-top:8px"><input id="iManual" placeholder="https://www.hitstergame.com/… o enlace de YouTube" style="flex:1 1 240px"><button>Usar</button></form>
@@ -219,6 +220,7 @@ const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})()
 const store={get(k,d){try{const v=localStorage.getItem('aaa.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('aaa.'+k,JSON.stringify(v))}catch(e){}}};
 let EDS=[],BB=[],POOL=[],mine=store.get('mine',[]),over=store.get('over',{}),maps=store.get('maps',{}),openIn=store.get('open','ytm');
 let camOK=false,cur=null,player=null,ytReady=false,stream=null,shown=200;
+const dbg=m=>{const e=$('#dbg');if(!e)return;const d=new Date();e.textContent=(String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')+' '+m+'\n'+e.textContent).slice(0,3000)};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)};
 
 /* ---------- routing ---------- */
@@ -337,43 +339,45 @@ const spErr=e=>e==='nodev'?'Abre la app de Spotify en este teléfono, pon cualqu
 async function watchDark(cb){
  let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:160},height:{ideal:120}},audio:false})}catch(e){return null}
  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.srcObject=st;v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.append(v);await v.play().catch(()=>{});
- const c=document.createElement('canvas');c.width=32;c.height=24;const x=c.getContext('2d',{willReadFrequently:true});let n=0,done=false;
+ const c=document.createElement('canvas');c.width=32;c.height=24;const x=c.getContext('2d',{willReadFrequently:true});let n=0,k=0,base=null,done=false;
  const stop=()=>{if(done)return;done=true;clearInterval(t);st.getTracks().forEach(k=>k.stop());v.remove()};
- const t=setInterval(()=>{if(!v.videoWidth)return;x.drawImage(v,0,0,32,24);const d=x.getImageData(0,0,32,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;n=s/768<20?n+1:0;if(n>=3){stop();cb()}},200);
+ const t=setInterval(()=>{if(!v.videoWidth)return;x.drawImage(v,0,0,32,24);const d=x.getImageData(0,0,32,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;const L=s/768;if(++k%5===0)dbg('Brillo cámara: '+L.toFixed(0)+' (negro < 28)');if(base==null&&k>2)base=L;n=(L<28||(base>60&&L<base*.2))?n+1:0;if(n>=3){stop();cb()}},200);
  return stop;
 }
 function watchTilt(cb){let seen=false,live=true;const on=e=>{if(e.beta==null)return;seen=true;if(Math.abs(e.beta)>140&&live){off();cb()}};const off=()=>{live=false;removeEventListener('deviceorientation',on)};addEventListener('deviceorientation',on);setTimeout(()=>{if(!seen&&live){off();cb()}},1500);return off}
 
 const clip={s:null,src:null,uri:null,mode:null,timer:null,left:0,paused:false,armed:false,job:0,off:null,
  prep(s){this.stop();this.s=s;this.src=null;this.uri=null;this.mode=null;const j=++this.job;
-  const pv=async()=>{if(!s.title)return false;try{const u=s._pv||(s._pv=await itunes(s));if(j===this.job&&u){this.src=u;this.mode='au';au.src=u;au.load();return true}}catch(e){}return false};
+  const pv=async()=>{if(!s.title)return false;try{const u=s._pv||(s._pv=await itunes(s));dbg('Adelanto Apple: '+(u?'encontrado':'no encontrado'));if(j===this.job&&u){this.src=u;this.mode='au';au.src=u;au.load();return true}}catch(e){dbg('Adelanto Apple: error '+e)}return false};
   this.ready=(async()=>{
-   if(srcMode==='sp'){try{const u=s._sp||(s._sp=await SP.find(s));if(j===this.job&&u){this.uri=u;this.mode='sp';return}}catch(e){if(e==='login'||e==='premium')toast(spErr(e))}}
+   if(srcMode==='sp'){try{const u=s._sp||(s._sp=await SP.find(s));dbg('Spotify: '+(u||'canción no encontrada'));if(j===this.job&&u){this.uri=u;this.mode='sp';dbg('Modo: sp');return}}catch(e){dbg('Spotify error: '+e);if(e==='login'||e==='premium')toast(spErr(e))}}
    if(srcMode==='yt'&&s.yt){this.mode='yt';return}
    if(await pv())return;
-   if(j===this.job)this.mode=s.yt?'yt':'none'})();
+   if(j===this.job)this.mode=s.yt?'yt':'none';dbg('Modo: '+this.mode)})();
+  dbg('Fuente elegida: '+srcMode+' · inicio: '+how+' · '+navigator.userAgent.replace(/^Mozilla\/5.0 /,'').slice(0,90));
  },
  async arm(){
   const b=$('#bArm');
-  if(srcMode!=='sp'){if(this.mode!=='au')au.src=this.src||silence;au.muted=true;au.play().catch(()=>{})}
+  if(srcMode!=='sp'){if(this.mode!=='au')au.src=this.src||silence;au.muted=true;au.play().then(()=>dbg('Audio desbloqueado'),e=>dbg('Audio NO desbloqueado: '+e.name))}
   if(this.mode==='yt'||(srcMode==='yt'&&this.s.yt))playEmbed(this.s.yt,true);
   if(how==='tap'){this.go();return}
   this.armed=true;b.textContent='Esperando… pon el teléfono boca abajo';b.disabled=true;
+  if(!$('#bNow')){const n=document.createElement('button');n.id='bNow';n.textContent='Sonar ya';n.onclick=()=>{n.remove();this.go()};b.after(n)}
   const fire=()=>{if(this.armed)this.go()};
-  if(how==='cam'){this.off=await watchDark(fire);if(this.off){$('#sub').textContent='Pon el teléfono boca abajo: cuando la cámara frontal quede a oscuras, empieza la canción.';return}toast('No pude usar la cámara frontal: uso el sensor de movimiento')}
+  if(how==='cam'){this.off=await watchDark(fire);dbg('Cámara frontal: '+(this.off?'encendida':'no disponible'));if(this.off){$('#sub').textContent='Pon el teléfono boca abajo: cuando la cámara frontal quede a oscuras, empieza la canción.';return}toast('No pude usar la cámara frontal: uso el sensor de movimiento')}
   let perm='granted';
   try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)perm=await DeviceOrientationEvent.requestPermission()}catch(e){perm='denied'}
-  if(perm!=='granted'){toast('Sin permiso de movimiento: suena al tiro');this.go();return}
+  dbg('Permiso movimiento: '+perm);if(perm!=='granted'){toast('Sin permiso de movimiento: suena al tiro');this.go();return}
   $('#sub').textContent='Pon el teléfono boca abajo para que suene.';
   this.off=watchTilt(fire);
  },
  async go(){
-  this.armed=false;if(this.off){this.off();this.off=null}
-  $('#sub').textContent='Preparando…';await this.ready;
+  this.armed=false;if(this.off){this.off();this.off=null}$('#bNow')?.remove();
+  dbg('Disparo: sonar');$('#sub').textContent='Preparando…';await this.ready;
   $('#bArm')&&($('#bArm').hidden=true);$('#bAgain').hidden=false;$('#bPP').hidden=false;$('#bPP').textContent='Pausa';
   clearTimeout(this.timer);this.paused=false;spin(true);
-  if(this.mode==='sp'){au.pause();try{await SP.play(this.uri,ytStart*1000);this.count();navigator.vibrate?.(80)}catch(e){spin(false);$('#sub').textContent=spErr(e)}return}
-  if(this.mode==='au'){if(au.src!==this.src)au.src=this.src;au.muted=false;au.currentTime=0;try{await au.play()}catch(e){this.blocked();return}this.count();navigator.vibrate?.(80);return}
+  if(this.mode==='sp'){au.pause();try{await SP.play(this.uri,ytStart*1000);dbg('Spotify: play enviado');this.count();navigator.vibrate?.(80)}catch(e){dbg('Spotify play error: '+e);spin(false);$('#sub').textContent=spErr(e)}return}
+  if(this.mode==='au'){if(au.src!==this.src)au.src=this.src;au.muted=false;au.currentTime=0;try{await au.play();dbg('Reproduciendo adelanto')}catch(e){dbg('Play falló: '+e.name+' '+e.message);this.blocked();return}this.count();navigator.vibrate?.(80);return}
   if(this.mode==='yt'&&!framed){au.pause();playEmbed(this.s.yt,false);this.count();navigator.vibrate?.(80);return}
   au.pause();spin(false);$('#sub').textContent='No encontré un fragmento para esta canción: ábrela en YouTube Music.';$('#bExt')?.classList.add('main');
  },
