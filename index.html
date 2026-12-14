@@ -292,9 +292,10 @@ const playUrl=(s,where=openIn)=>s.yt?(where==='yt'?'https://www.youtube.com/watc
 const cardUrl=s=>(s.yt?'https://music.youtube.com/watch?v='+s.yt+'&aa=':'https://music.youtube.com/search?q='+encodeURIComponent(s.artist+' '+s.title)+'&aa=')+encodeURIComponent(s.id);
 
 /* ---------- QR parsing ---------- */
-function resolve(text){
+function resolve(text){const r=resolve0(text);r.raw=String(text).trim();return r}
+function resolve0(text){
  text=text.trim();
- let m=text.match(/^(?:https?:\/\/)?(?:www\.)?hitstergame\.com\/(.+?)\/(\d+)\/?$/i);
+ let m=text.match(/^(?:https?:\/\/)?(?:[a-z]+\.)?hitster(?:game)?\.com\/(.+?)\/0*(\d+)\/?(?:[?#].*)?$/i);
  let ed=null,num=null;
  if(m){ed=m[1].replace(/\//g,'-').toLowerCase();num=+m[2]}
  m=text.match(/^(?:https?:\/\/)?app\.hitster(nordics)\.com\/resources\/songs\/(\d+)/i);
@@ -321,7 +322,8 @@ function show(r){
  cur=r;$('#pPlay').hidden=false;$('#rev').innerHTML='';$('#assign').innerHTML='';
  $('#srcRow').innerHTML='<span class="tag">'+esc(r.label)+'</span>';
  if(r.unknown){$('#status').textContent='Código no reconocido';$('#sub').textContent='Ese QR no es de una carta conocida.';$('#ctrl').innerHTML='';spin(false);return}
- if(r.missing){$('#status').textContent='Carta sin canción';$('#sub').textContent='Esta edición aún no está en la lista. Asígnale la canción una vez y quedará guardada.';$('#ctrl').innerHTML='';assignForm(r.key);spin(false);return}
+ dbg('QR leído: '+(r.raw||''));
+ if(r.missing){$('#status').textContent='Edición aún no cargada';$('#sub').textContent='Leí la carta ('+r.key+'), pero esta edición todavía no está en la lista. Puedes asignarle la canción ahora (queda guardada) y mandarme el código de edición para cargarla completa.';$('#dbgBox').open=true;$('#ctrl').innerHTML='';assignForm(r.key);spin(false);return}
  const s=r.song;
  $('#status').textContent='¿De qué año es?';
  $('#sub').textContent=framed?'Abre la canción, pon el teléfono boca abajo y adivina. Luego revela la respuesta.':'Buscando el fragmento…';
