@@ -1,0 +1,794 @@
+[
+{
+"id": "l1970-1",
+"title": "Y volveré",
+"artist": "Los Ángeles Negros",
+"year": 1970,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1970-2",
+"title": "El triste",
+"artist": "José José",
+"year": 1970,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1970-3",
+"title": "Gwendolyne",
+"artist": "Julio Iglesias",
+"year": 1970,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1970-4",
+"title": "Te quiero, te quiero",
+"artist": "Nino Bravo",
+"year": 1970,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1971-1",
+"title": "Gracias a la vida",
+"artist": "Mercedes Sosa",
+"year": 1971,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1971-2",
+"title": "Mediterráneo",
+"artist": "Joan Manuel Serrat",
+"year": 1971,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1971-3",
+"title": "El derecho de vivir en paz",
+"artist": "Víctor Jara",
+"year": 1971,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1971-4",
+"title": "Soy rebelde",
+"artist": "Jeanette",
+"year": 1971,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1972-1",
+"title": "Libre",
+"artist": "Nino Bravo",
+"year": 1972,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1972-2",
+"title": "Un beso y una flor",
+"artist": "Nino Bravo",
+"year": 1972,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1972-3",
+"title": "Algo de mí",
+"artist": "Camilo Sesto",
+"year": 1972,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1972-4",
+"title": "Todos juntos",
+"artist": "Los Jaivas",
+"year": 1972,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1973-1",
+"title": "El pueblo unido jamás será vencido",
+"artist": "Quilapayún",
+"year": 1973,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1973-2",
+"title": "Eres tú",
+"artist": "Mocedades",
+"year": 1973,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1974-1",
+"title": "Porque te vas",
+"artist": "Jeanette",
+"year": 1974,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1974-2",
+"title": "Un millón de amigos",
+"artist": "Roberto Carlos",
+"year": 1974,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1975-1",
+"title": "Un ramito de violetas",
+"artist": "Cecilia",
+"year": 1975,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1975-2",
+"title": "Abrázame",
+"artist": "Julio Iglesias",
+"year": 1975,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1975-3",
+"title": "Para que no me olvides",
+"artist": "Lorenzo Santamaría",
+"year": 1975,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1976-1",
+"title": "Hoy tengo ganas de ti",
+"artist": "Miguel Gallardo",
+"year": 1976,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1976-2",
+"title": "Mi querida España",
+"artist": "Cecilia",
+"year": 1976,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1977-1",
+"title": "Amigo",
+"artist": "Roberto Carlos",
+"year": 1977,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1977-2",
+"title": "Gavilán o paloma",
+"artist": "José José",
+"year": 1977,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1977-3",
+"title": "Linda",
+"artist": "Miguel Bosé",
+"year": 1977,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1978-1",
+"title": "Vivir así es morir de amor",
+"artist": "Camilo Sesto",
+"year": 1978,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1978-2",
+"title": "Sólo le pido a Dios",
+"artist": "León Gieco",
+"year": 1978,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1978-3",
+"title": "Ojalá",
+"artist": "Silvio Rodríguez",
+"year": 1978,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1978-4",
+"title": "Me olvidé de vivir",
+"artist": "Julio Iglesias",
+"year": 1978,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1980-1",
+"title": "Hey!",
+"artist": "Julio Iglesias",
+"year": 1980,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1980-2",
+"title": "La chica de ayer",
+"artist": "Nacha Pop",
+"year": 1980,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1980-3",
+"title": "Perdóname",
+"artist": "Camilo Sesto",
+"year": 1980,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1981-1",
+"title": "Como una ola",
+"artist": "Rocío Jurado",
+"year": 1981,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1981-2",
+"title": "Maldita primavera",
+"artist": "Yuri",
+"year": 1981,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1981-3",
+"title": "Súbete a mi moto",
+"artist": "Menudo",
+"year": 1981,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1981-4",
+"title": "Cama y mesa",
+"artist": "Roberto Carlos",
+"year": 1981,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1982-1",
+"title": "Y cómo es él",
+"artist": "José Luis Perales",
+"year": 1982,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1982-2",
+"title": "Yolanda",
+"artist": "Pablo Milanés",
+"year": 1982,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1982-3",
+"title": "Olvídame y pega la vuelta",
+"artist": "Pimpinela",
+"year": 1982,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1982-4",
+"title": "Unicornio",
+"artist": "Silvio Rodríguez",
+"year": 1982,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1982-5",
+"title": "Yendo de la cama al living",
+"artist": "Charly García",
+"year": 1982,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1983-1",
+"title": "Mil horas",
+"artist": "Los Abuelos de la Nada",
+"year": 1983,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1984-1",
+"title": "Amante bandido",
+"artist": "Miguel Bosé",
+"year": 1984,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1984-2",
+"title": "Querida",
+"artist": "Juan Gabriel",
+"year": 1984,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1984-3",
+"title": "Demoliendo hoteles",
+"artist": "Charly García",
+"year": 1984,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1984-4",
+"title": "Lobo hombre en París",
+"artist": "La Unión",
+"year": 1984,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1984-5",
+"title": "Amor eterno",
+"artist": "Rocío Dúrcal",
+"year": 1984,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1984-6",
+"title": "La voz de los '80",
+"artist": "Los Prisioneros",
+"year": 1984,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1985-1",
+"title": "Devuélveme a mi chica",
+"artist": "Hombres G",
+"year": 1985,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1985-2",
+"title": "Nada personal",
+"artist": "Soda Stereo",
+"year": 1985,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1985-3",
+"title": "Bazar",
+"artist": "Flans",
+"year": 1985,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1986-1",
+"title": "Persiana americana",
+"artist": "Soda Stereo",
+"year": 1986,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1986-2",
+"title": "Cruz de navajas",
+"artist": "Mecano",
+"year": 1986,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1986-3",
+"title": "El baile de los que sobran",
+"artist": "Los Prisioneros",
+"year": 1986,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1986-4",
+"title": "Muevan las industrias",
+"artist": "Los Prisioneros",
+"year": 1986,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1987-1",
+"title": "Ahora te puedes marchar",
+"artist": "Luis Miguel",
+"year": 1987,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1988-1",
+"title": "La incondicional",
+"artist": "Luis Miguel",
+"year": 1988,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1988-2",
+"title": "Mujer contra mujer",
+"artist": "Mecano",
+"year": 1988,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1988-3",
+"title": "El hombre que yo amo",
+"artist": "Myriam Hernández",
+"year": 1988,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1988-4",
+"title": "Simplemente amigos",
+"artist": "Ana Gabriel",
+"year": 1988,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1988-5",
+"title": "La negra Tomasa",
+"artist": "Caifanes",
+"year": 1988,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1989-1",
+"title": "Ojalá que llueva café",
+"artist": "Juan Luis Guerra",
+"year": 1989,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1990-1",
+"title": "Burbujas de amor",
+"artist": "Juan Luis Guerra",
+"year": 1990,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1990-2",
+"title": "De música ligera",
+"artist": "Soda Stereo",
+"year": 1990,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1990-3",
+"title": "Tren al sur",
+"artist": "Los Prisioneros",
+"year": 1990,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1990-4",
+"title": "Rayando el sol",
+"artist": "Maná",
+"year": 1990,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1990-5",
+"title": "Tiempo de vals",
+"artist": "Chayanne",
+"year": 1990,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1990-6",
+"title": "Estrechez de corazón",
+"artist": "Los Prisioneros",
+"year": 1990,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1990-7",
+"title": "La bilirrubina",
+"artist": "Juan Luis Guerra",
+"year": 1990,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1991-1",
+"title": "Sopa de caracol",
+"artist": "Banda Blanca",
+"year": 1991,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1992-1",
+"title": "El amor después del amor",
+"artist": "Fito Páez",
+"year": 1992,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1992-2",
+"title": "No sé tú",
+"artist": "Luis Miguel",
+"year": 1992,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1992-3",
+"title": "Oye mi amor",
+"artist": "Maná",
+"year": 1992,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1993-1",
+"title": "Mi tierra",
+"artist": "Gloria Estefan",
+"year": 1993,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1993-2",
+"title": "Matador",
+"artist": "Los Fabulosos Cadillacs",
+"year": 1993,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1993-3",
+"title": "La pachanga",
+"artist": "Vilma Palma e Vampiros",
+"year": 1993,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1993-4",
+"title": "Vasos vacíos",
+"artist": "Los Fabulosos Cadillacs",
+"year": 1993,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1994-1",
+"title": "Lamento boliviano",
+"artist": "Enanitos Verdes",
+"year": 1994,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1994-2",
+"title": "La soledad",
+"artist": "Laura Pausini",
+"year": 1994,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1994-3",
+"title": "La ingrata",
+"artist": "Café Tacvba",
+"year": 1994,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1994-4",
+"title": "Afuera",
+"artist": "Caifanes",
+"year": 1994,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1994-5",
+"title": "Mariposa tecknicolor",
+"artist": "Fito Páez",
+"year": 1994,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1995-1",
+"title": "Estoy aquí",
+"artist": "Shakira",
+"year": 1995,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1995-2",
+"title": "Día cero",
+"artist": "La Ley",
+"year": 1995,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1995-3",
+"title": "Experiencia religiosa",
+"artist": "Enrique Iglesias",
+"year": 1995,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1995-4",
+"title": "No me arrepiento de este amor",
+"artist": "Gilda",
+"year": 1995,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1995-5",
+"title": "La guitarra",
+"artist": "Los Auténticos Decadentes",
+"year": 1995,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1996-1",
+"title": "El duelo",
+"artist": "La Ley",
+"year": 1996,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1996-2",
+"title": "Un amor violento",
+"artist": "Los Tres",
+"year": 1996,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1996-3",
+"title": "Pies descalzos, sueños blancos",
+"artist": "Shakira",
+"year": 1996,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1997-1",
+"title": "Corazón partío",
+"artist": "Alejandro Sanz",
+"year": 1997,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1997-2",
+"title": "Clavado en un bar",
+"artist": "Maná",
+"year": 1997,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1997-3",
+"title": "Por debajo de la mesa",
+"artist": "Luis Miguel",
+"year": 1997,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1998-1",
+"title": "La copa de la vida",
+"artist": "Ricky Martin",
+"year": 1998,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1998-2",
+"title": "Ojos así",
+"artist": "Shakira",
+"year": 1998,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1998-3",
+"title": "Salomé",
+"artist": "Chayanne",
+"year": 1998,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l1998-4",
+"title": "Ciega, sordomuda",
+"artist": "Shakira",
+"year": 1998,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l2000-1",
+"title": "A puro dolor",
+"artist": "Son by Four",
+"year": 2000,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l2000-2",
+"title": "Abrázame muy fuerte",
+"artist": "Juan Gabriel",
+"year": 2000,
+"yt": "",
+"src": "Chile y Sudamérica"
+},
+{
+"id": "l2000-3",
+"title": "Aquí",
+"artist": "La Ley",
+"year": 2000,
+"yt": "",
+"src": "Chile y Sudamérica"
+}
+]

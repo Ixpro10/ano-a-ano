@@ -127,7 +127,7 @@ textarea{width:100%;min-height:140px;font:14px ui-monospace,monospace;border-rad
   <p class="note">Variante: si además aciertas artista y título, ganas una ficha para saltarte una canción difícil.</p>
  </div>
  <div class="sec"><h3>MÁS</h3><div class="list">
-  <a class="opt" href="#canciones"><span><b>Canciones</b><small>Pool de 4 por año desde 1900, Billboard y las tuyas</small></span>›</a>
+  <a class="opt" href="#canciones"><span><b>Canciones</b><small>Pool de 4 por año desde 1900, Billboard, Chile y Sudamérica, y las tuyas</small></span>›</a>
   <a class="opt" href="#cartas"><span><b>Imprimir cartas nuevas</b><small>Frente con QR y reverso con el año</small></span>›</a>
   <a class="opt" href="#ajustes"><span><b>Ediciones reconocidas</b><small>Qué cartas originales lee la app</small></span>›</a>
  </div></div>
@@ -167,7 +167,7 @@ textarea{width:100%;min-height:140px;font:14px ui-monospace,monospace;border-rad
  </div>
  <div class="grid" style="margin-bottom:12px">
   <label>Buscar<input id="q" placeholder="Título o artista"></label>
-  <label>Origen<select id="fSrc"><option value="">Todas</option><option value="pool">Pool 4 por año (1900–2025)</option><option value="bb">Billboard top 20 (2010–2025)</option><option value="mine">Mías</option></select></label>
+  <label>Origen<select id="fSrc"><option value="">Todas</option><option value="pool">Pool 4 por año (1900–2025)</option><option value="bb">Billboard top 20 (2010–2025)</option><option value="latam">Chile y Sudamérica (1970–2000)</option><option value="mine">Mías</option></select></label>
   <label>Año<select id="fYear"><option value="">Todos</option></select></label>
   <label>YouTube<select id="fYt"><option value="">Todas</option><option value="1">Con enlace fijo</option><option value="0">Sin enlace (usa búsqueda)</option></select></label>
  </div>
@@ -271,7 +271,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const store={get(k,d){try{const v=localStorage.getItem('aaa.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('aaa.'+k,JSON.stringify(v))}catch(e){}}};
-let EDS=[],BB=[],POOL=[],mine=store.get('mine',[]),over=store.get('over',{}),maps=store.get('maps',{}),openIn=store.get('open','ytm');
+let EDS=[],BB=[],POOL=[],LAT=[],mine=store.get('mine',[]),over=store.get('over',{}),maps=store.get('maps',{}),openIn=store.get('open','ytm');
 let camOK=false,cur=null,player=null,ytReady=false,stream=null,shown=200;
 const dbg=m=>{const e=$('#dbg');if(!e)return;const d=new Date();e.textContent=(String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')+' '+m+'\n'+e.textContent).slice(0,3000)};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)};
@@ -284,7 +284,7 @@ $('#bBack').onclick=()=>{location.hash=['canciones','cartas'].includes(location.
 
 /* ---------- data ---------- */
 const ytId=u=>{const m=String(u||'').match(/(?:v=|youtu\.be\/|\/shorts\/|\/embed\/)([\w-]{11})/);return m?m[1]:''};
-function allSongs(){const pid=new Set(POOL.map(s=>s.id));return [...BB.map(s=>({...s,yt:over[s.id]??s.yt,kind:'bb',pool:pid.has(s.id)})),...POOL.filter(s=>s.id[0]==='p').map(s=>({...s,yt:over[s.id]??s.yt,kind:'pool',pool:true})),...mine.map(s=>({...s,kind:'mine'}))]}
+function allSongs(){const pid=new Set(POOL.map(s=>s.id));return [...BB.map(s=>({...s,yt:over[s.id]??s.yt,kind:'bb',pool:pid.has(s.id)})),...POOL.filter(s=>s.id[0]==='p').map(s=>({...s,yt:over[s.id]??s.yt,kind:'pool',pool:true})),...LAT.map(s=>({...s,yt:over[s.id]??s.yt,kind:'latam'})),...mine.map(s=>({...s,kind:'mine'}))]}
 const byId=id=>allSongs().find(s=>s.id===id);
 const searchUrl=s=>'https://music.youtube.com/search?q='+encodeURIComponent(s.artist+' '+s.title);
 const playUrl=(s,where=openIn)=>s.yt?(where==='yt'?'https://www.youtube.com/watch?v=':'https://music.youtube.com/watch?v=')+s.yt:(where==='yt'?'https://www.youtube.com/results?search_query='+encodeURIComponent(s.artist+' '+s.title):searchUrl(s));
@@ -570,7 +570,7 @@ function renderSettings(){$('#eds').innerHTML=EDS.map(e=>'<tr><td>'+esc(e.name)+
 /* ---------- start ---------- */
 (async()=>{
  await SP.handleReturn();route();loadYT();
- try{const [a,b,c]=await Promise.all(['hitster','billboard','pool'].map(n=>fetch('data/'+n+'.json').then(r=>r.json())));EDS=a;BB=b;POOL=c}catch(e){toast('No se pudieron cargar los datos')}
+ try{const [a,b,c,d]=await Promise.all(['hitster','billboard','pool','latam'].map(n=>fetch('data/'+n+'.json').then(r=>r.json())));EDS=a;BB=b;POOL=c;LAT=d}catch(e){toast('No se pudieron cargar los datos')}
  renderSettings();route();
  if(window.claude?.use){try{dl=await claude.use('downloads');if(dl)$('#bSave').hidden=false}catch(e){}}
 })();
