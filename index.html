@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Año a Año</title>
+<meta name="claude:search" content="Año a Año es una app web compañera para juegos de cartas musicales de línea de tiempo: escanea el código QR de una carta, reproduce un fragmento de la canción o la abre en YouTube Music y revela año, artista y título. Trae un pool de cuatro canciones por año desde 1900, permite agregar canciones propias e imprimir cartas nuevas con QR, frente negro y reverso de color. Se parece a un lector de cartas tipo juego de adivinar el año de la canción.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0d12);--ink:light-dark(#16121a,#f4f0f6);--mute:light-dark(#5d5566,#b3a9bb);--red:#e5173f;--red2:light-dark(#c4102f,#ff3d61);--sun:#ffcf33;--card:light-dark(#f5f1f7,#1c1822);--line:light-dark(#e2dbe7,#2e2836)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.05;margin:0}
+a{color:var(--red2)}
+.scroll{overflow-x:auto}
+header{background:var(--red);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:14px}
+.top h1{font-size:28px}
+.top p{margin:0;opacity:.9;font-size:14px;flex:1 1 220px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:12px 16px;font-weight:700;border-radius:10px 10px 0 0;white-space:nowrap}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{padding-block:24px 48px}
+[hidden]{display:none!important}
+button,.btn{font:600 16px Archivo,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.main,.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+button.sun,.btn.sun{background:var(--sun);border-color:var(--sun);color:#16121a}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,nav a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+input,select{font:16px Archivo,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+label{font-weight:600;font-size:14px;display:grid;gap:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.note{color:var(--mute);font-size:14px}
+.play{display:grid;gap:28px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+@media(max-width:780px){.play{grid-template-columns:minmax(0,1fr)}}
+.disc{position:relative;aspect-ratio:1;width:min(100%,440px,42vh);margin:0 auto;border-radius:50%;background:repeating-radial-gradient(circle,#1b1720 0 3px,#26212c 3px 5px);box-shadow:0 20px 50px -20px #e5173f88;display:grid;place-items:center}
+.disc::after{content:"";position:absolute;inset:34%;border-radius:50%;background:var(--red);box-shadow:inset 0 0 0 10px #ffffff22}
+.disc .hole{position:absolute;width:5%;aspect-ratio:1;border-radius:50%;background:var(--bg);z-index:2}
+.disc.spin{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.disc.spin{animation:none}}
+.disc video{position:absolute;inset:12%;width:76%;height:76%;object-fit:cover;border-radius:50%;z-index:3;border:4px solid var(--sun)}
+#ytwrap{position:absolute;width:200px;height:200px;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.01;pointer-events:none;z-index:1;overflow:hidden}
+.status{font-family:"Archivo Black",sans-serif;font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 8px}
+.panel{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:14px}
+.reveal{background:var(--sun);color:#16121a;border-radius:18px;padding:20px;text-align:center}
+.reveal .yr{font-family:"Archivo Black",sans-serif;font-size:72px;line-height:1}
+.reveal .tt{font-weight:700;font-size:20px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--line)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute)}
+td button{min-height:36px;padding:4px 10px;font-size:14px}
+.ok{color:#119a52;font-weight:700}
+.miss{color:var(--mute)}
+.band{background:var(--card);margin-top:32px;padding-block:28px}
+.cards{display:flex;flex-wrap:wrap;gap:10px;--s:150px}
+.pc{width:150px;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;text-align:center;padding:10px;font-size:12px;line-height:1.2}
+.pc.front{background:#fff;border:1px solid #ccc}
+.pc.front svg{width:80%;height:80%}
+.pc.back{background:var(--red);color:#fff}
+.pc.back b{font-family:"Archivo Black",sans-serif;font-size:34px;font-weight:400;display:block}
+dialog{border:0;border-radius:18px;padding:22px;max-width:min(520px,92vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000a}
+textarea{width:100%;min-height:140px;font:14px ui-monospace,monospace;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap top">
+  <h1>Año a Año</h1>
+  <p>Escanea la carta, escucha la canción, adivina el año. Funciona con cartas de Hitster y con las tuyas.</p>
+ </div>
+ <div class="wrap"><nav id="nav">
+  <a href="#jugar">Jugar</a><a href="#canciones">Canciones</a><a href="#cartas">Imprimir cartas</a><a href="#ajustes">Ediciones y ajustes</a>
+ </nav></div>
+</header>
+
+<main class="wrap">
+<section id="v-jugar">
+ <div class="play">
+  <div class="disc" id="disc"><div class="hole"></div><div id="ytwrap"><div id="yt"></div></div></div>
+  <div>
+   <p class="status" id="status">Escanea una carta</p>
+   <p class="note" id="sub">Apunta la cámara al código QR. También puedes sacarle una foto o sacar una canción al azar.</p>
+   <div class="row" style="margin-block:16px">
+    <button class="main" id="bCam">Escanear con cámara</button>
+    <label class="btn" for="fPhoto" style="display:inline-flex">Foto de la carta</label>
+    <input type="file" id="fPhoto" accept="image/*" capture="environment" hidden>
+    <button id="bRand">Canción al azar</button>
+   </div>
+   <div class="panel" id="pPlay" hidden>
+    <div class="row" id="srcRow"></div>
+    <div class="row" id="ctrl"></div>
+    <div id="rev"></div>
+    <div id="assign"></div>
+   </div>
+   <details style="margin-top:14px"><summary class="note">Pegar un enlace o código a mano</summary>
+    <form id="fManual" class="row" style="margin-top:8px"><input id="iManual" placeholder="https://www.hitstergame.com/… o enlace de YouTube" style="flex:1 1 240px"><button>Usar</button></form>
+   </details>
+  </div>
+ </div>
+</section>
+
+<section id="v-canciones" hidden>
+ <div class="row" style="justify-content:space-between;margin-bottom:14px">
+  <h2 style="font-size:36px">Canciones</h2>
+  <div class="row"><button class="main" id="bAdd">Agregar canción</button><button id="bIO">Importar / exportar</button></div>
+ </div>
+ <div class="grid" style="margin-bottom:12px">
+  <label>Buscar<input id="q" placeholder="Título o artista"></label>
+  <label>Origen<select id="fSrc"><option value="">Todas</option><option value="pool">Pool 4 por año (1900–2025)</option><option value="bb">Billboard top 20 (2010–2025)</option><option value="mine">Mías</option></select></label>
+  <label>Año<select id="fYear"><option value="">Todos</option></select></label>
+  <label>YouTube<select id="fYt"><option value="">Todas</option><option value="1">Con enlace fijo</option><option value="0">Sin enlace (usa búsqueda)</option></select></label>
+ </div>
+ <p class="note" id="cnt"></p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Año</th><th>Título</th><th>Artista</th><th>Enlace</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+ <div class="row" style="margin-top:12px"><button id="bMore" hidden>Ver más</button></div>
+</section>
+
+<section id="v-cartas" hidden>
+ <h2 style="font-size:36px;margin-bottom:8px">Imprimir cartas nuevas</h2>
+ <p class="note">Salen las canciones del filtro de la pestaña Canciones (por ejemplo, Origen: Pool 4 por año). Frente negro con QR; reverso de color con artista arriba, año grande y título abajo. Las hojas van en espejo para imprimir a doble cara volteando por el lado largo. Mide una carta original y elige el mismo tamaño para mezclarlas.</p>
+ <div class="row" style="margin-block:14px">
+  <button class="main" id="bPrint">Imprimir</button>
+  <button id="bSave" hidden>Descargar hoja para imprimir</button>
+  <button id="bCopyHtml">Copiar HTML de la hoja</button>
+  <label style="flex-direction:row;display:flex;align-items:center;gap:8px">Tamaño<select id="sMM" style="width:auto"><option value="55">5,5 cm</option><option value="60">6 cm</option><option value="65">6,5 cm</option><option value="70">7 cm</option></select></label>
+  <span class="note" id="pcnt"></span>
+ </div>
+ <div class="cards" id="preview"></div>
+</section>
+
+<section id="v-ajustes" hidden>
+ <div class="grid" style="align-items:start">
+  <div class="panel">
+   <h3>Abrir canciones en</h3>
+   <select id="sOpen"><option value="ytm">YouTube Music</option><option value="yt">YouTube</option></select>
+   <p class="note" id="modeNote"></p>
+  </div>
+  <div class="panel">
+   <h3>Fragmento</h3>
+   <label>Duración<select id="sLen"><option value="15">15 segundos</option><option value="30">30 segundos</option><option value="0">Canción completa</option></select></label>
+   <label>Si usa YouTube, empezar en el segundo<input id="sYts" type="number" min="0" max="300"></label>
+   <p class="note">Primero se usa el adelanto oficial de 30 s de la tienda de Apple (suele ser el coro). Si no existe, se usa YouTube desde el segundo que elijas.</p>
+  </div>
+  <div class="panel">
+   <h3>Cartas sin canción</h3>
+   <p class="note">Si escaneas una carta de una edición que aún no está en la lista, la app te deja asignarle la canción una vez y la recuerda en este equipo.</p>
+   <p class="note" id="mapCnt"></p>
+  </div>
+ </div>
+ <h3 style="margin:28px 0 10px">Ediciones reconocidas</h3>
+ <div class="scroll"><table><thead><tr><th>Edición</th><th>Código</th><th>Cartas</th></tr></thead><tbody id="eds"></tbody></table></div>
+ <p class="note">Datos de cartas: proyecto comunitario songseeker-hitster-playlists (licencia MIT). Canciones nuevas: listas Billboard Year-End Hot 100, top 20 de 2010 a 2025. Esta app no está afiliada a Hitster ni a Billboard.</p>
+</section>
+</main>
+
+<dialog id="dlg"><form id="fSong" method="dialog" style="display:grid;gap:12px">
+ <h3 id="dlgT">Agregar canción</h3>
+ <label>Título<input id="sT" required></label>
+ <label>Artista<input id="sA" required></label>
+ <label>Año<input id="sY" type="number" min="1900" max="2100" required></label>
+ <label>Enlace de YouTube o YouTube Music (opcional)<input id="sL" placeholder="https://music.youtube.com/watch?v=…"></label>
+ <p class="note" style="margin:0">Sin enlace, la carta abrirá una búsqueda en YouTube Music.</p>
+ <div class="row"><button class="main" value="ok">Guardar</button><button value="no" formnovalidate>Cancelar</button></div>
+</form></dialog>
+
+<dialog id="dlgIO"><div style="display:grid;gap:12px">
+ <h3>Importar / exportar</h3>
+ <p class="note" style="margin:0">Una canción por línea: <code>título;artista;año;enlace</code>. El enlace es opcional.</p>
+ <textarea id="ta"></textarea>
+ <div class="row"><button class="main" id="bImp">Importar</button><button id="bExp">Copiar mis canciones</button><button id="bClose">Cerrar</button></div>
+</div></dialog>
+<div id="toast"></div>
+
+<script src="lib/jsQR.js"></script>
+<script src="lib/qrcode.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const store={get(k,d){try{const v=localStorage.getItem('aaa.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('aaa.'+k,JSON.stringify(v))}catch(e){}}};
+let EDS=[],BB=[],POOL=[],mine=store.get('mine',[]),over=store.get('over',{}),maps=store.get('maps',{}),openIn=store.get('open','ytm');
+let camOK=false,cur=null,player=null,ytReady=false,stream=null,shown=200;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)};
+
+/* ---------- routing ---------- */
+const views=['jugar','canciones','cartas','ajustes'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'jugar';views.forEach(n=>$('#v-'+n).hidden=n!==v);document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+v)&&a.setAttribute('aria-current','page'));if(v==='canciones')renderList();if(v==='cartas')renderPreview();if(v!=='jugar')stopCam()}
+addEventListener('hashchange',route);
+
+/* ---------- data ---------- */
+const ytId=u=>{const m=String(u||'').match(/(?:v=|youtu\.be\/|\/shorts\/|\/embed\/)([\w-]{11})/);return m?m[1]:''};
+function allSongs(){const pid=new Set(POOL.map(s=>s.id));return [...BB.map(s=>({...s,yt:over[s.id]??s.yt,kind:'bb',pool:pid.has(s.id)})),...POOL.filter(s=>s.id[0]==='p').map(s=>({...s,yt:over[s.id]??s.yt,kind:'pool',pool:true})),...mine.map(s=>({...s,kind:'mine'}))]}
+const byId=id=>allSongs().find(s=>s.id===id);
+const searchUrl=s=>'https://music.youtube.com/search?q='+encodeURIComponent(s.artist+' '+s.title);
+const playUrl=(s,where=openIn)=>s.yt?(where==='yt'?'https://www.youtube.com/watch?v=':'https://music.youtube.com/watch?v=')+s.yt:(where==='yt'?'https://www.youtube.com/results?search_query='+encodeURIComponent(s.artist+' '+s.title):searchUrl(s));
+const cardUrl=s=>(s.yt?'https://music.youtube.com/watch?v='+s.yt+'&aa=':'https://music.youtube.com/search?q='+encodeURIComponent(s.artist+' '+s.title)+'&aa=')+encodeURIComponent(s.id);
+
+/* ---------- QR parsing ---------- */
+function resolve(text){
+ text=text.trim();
+ let m=text.match(/^(?:https?:\/\/)?(?:www\.)?hitstergame\.com\/(.+?)\/(\d+)\/?$/i);
+ let ed=null,num=null;
+ if(m){ed=m[1].replace(/\//g,'-').toLowerCase();num=+m[2]}
+ m=text.match(/^(?:https?:\/\/)?app\.hitster(nordics)\.com\/resources\/songs\/(\d+)/i);
+ if(m){ed='nordics';num=+m[2]}
+ if(ed){
+  const key=ed+':'+num;
+  if(maps[key])return{song:{...maps[key]},label:'Carta '+num+' · asignada por ti',key};
+  const E=EDS.find(e=>e.key===ed);
+  const c=E&&E.cards[num];
+  if(c)return{song:{artist:c[0],title:c[1],year:c[2],yt:c[3]},label:E.name+' · carta '+num};
+  return{missing:true,key,label:(E?E.name:'Edición "'+ed+'"')+' · carta '+num};
+ }
+ let aa=null;try{aa=new URL(text).searchParams.get('aa')}catch(e){}
+ if(aa){const s=byId(aa);if(s)return{song:s,label:'Carta propia · '+(s.src||'Mis canciones')}}
+ const id=ytId(text);
+ if(id){const s=allSongs().find(x=>x.yt===id);return{song:s||{artist:'',title:'',year:'',yt:id},label:s?'Carta propia':'Enlace de YouTube'}}
+ if(aa===null&&/music\.youtube\.com\/search/.test(text)){try{const q=new URL(text).searchParams.get('q');return{song:{artist:q,title:'',year:'',yt:'',q},label:'Búsqueda'}}catch(e){}}
+ return{unknown:true,label:text.slice(0,120)};
+}
+
+/* ---------- play screen ---------- */
+function show(r){
+ cur=r;$('#pPlay').hidden=false;$('#rev').innerHTML='';$('#assign').innerHTML='';
+ $('#srcRow').innerHTML='<span class="tag">'+esc(r.label)+'</span>';
+ if(r.unknown){$('#status').textContent='Código no reconocido';$('#sub').textContent='Ese QR no es de una carta conocida.';$('#ctrl').innerHTML='';spin(false);return}
+ if(r.missing){$('#status').textContent='Carta sin canción';$('#sub').textContent='Esta edición aún no está en la lista. Asígnale la canción una vez y quedará guardada.';$('#ctrl').innerHTML='';assignForm(r.key);spin(false);return}
+ const s=r.song;
+ $('#status').textContent='¿De qué año es?';
+ $('#sub').textContent=framed?'Abre la canción, pon el teléfono boca abajo y adivina. Luego revela la respuesta.':'Buscando el fragmento…';
+ const ext='<a class="btn'+(framed?' main':'')+'" id="bExt" href="'+esc(s.q?'https://music.youtube.com/search?q='+encodeURIComponent(s.q):playUrl(s))+'" target="_blank" rel="noopener">Abrir en '+(openIn==='yt'?'YouTube':'YouTube Music')+'</a>';
+ const emb=framed?'':'<button class="main" id="bAgain">Otra vez</button><button id="bPP">Pausa</button>';
+ $('#ctrl').innerHTML=emb+ext+(s.title?'<button class="sun" id="bRev">Revelar</button>':'')+'<button id="bNext">Siguiente carta</button>';
+ if(emb){clip.start(s);$('#bAgain').onclick=()=>clip.start(s);$('#bPP').onclick=()=>clip.toggle()}else spin(true);
+ if($('#bRev'))$('#bRev').onclick=()=>{$('#rev').innerHTML='<div class="reveal"><div class="yr">'+esc(s.year||'¿?')+'</div><div class="tt">'+esc(s.title)+'</div><div>'+esc(s.artist)+'</div></div>';$('#bRev').remove()};
+ $('#bNext').onclick=()=>{clip.stop();$('#pPlay').hidden=true;$('#status').textContent='Escanea una carta';$('#sub').textContent=camOK?'Apunta la cámara al código QR.':'Saca una foto de la siguiente carta.';spin(false);if(camOK)startCam()};
+}
+function assignForm(key){
+ $('#assign').innerHTML='<form id="fAs" class="grid"><label>Título<input id="aT" required></label><label>Artista<input id="aA" required></label><label>Año<input id="aY" type="number" required></label><label>Enlace YouTube (opcional)<input id="aL"></label><button class="main">Guardar carta</button></form>';
+ $('#fAs').onsubmit=e=>{e.preventDefault();maps[key]={title:$('#aT').value.trim(),artist:$('#aA').value.trim(),year:$('#aY').value,yt:ytId($('#aL').value)};store.set('maps',maps);toast('Carta guardada');show({song:{...maps[key]},label:'Carta asignada por ti',key})};
+}
+const spin=on=>$('#disc').classList.toggle('spin',!!on);
+
+/* ---------- clip player: iTunes preview first, YouTube segment second (only outside Claude) ---------- */
+const au=new Audio();au.preload='auto';
+let clipLen=store.get('len',15),ytStart=store.get('yts',45);
+const norm=x=>String(x||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\(.*?\)|\[.*?\]/g,'').replace(/[^a-z0-9]/g,'');
+function jsonp(url){return new Promise((ok,ko)=>{const cb='cb'+Math.random().toString(36).slice(2),t=document.createElement('script');const end=()=>{delete window[cb];t.remove();clearTimeout(to)};const to=setTimeout(()=>{end();ko('timeout')},6000);window[cb]=d=>{end();ok(d)};t.onerror=()=>{end();ko('err')};t.src=url+'&callback='+cb;document.head.append(t)})}
+async function itunes(s){
+ const first=String(s.artist).split(/ ft\.| feat|,| & | and | y /i)[0];
+ const d=await jsonp('https://itunes.apple.com/search?media=music&entity=song&limit=10&term='+encodeURIComponent(first+' '+s.title));
+ const T=norm(s.title),A=norm(first);
+ const hit=(d.results||[]).find(x=>x.previewUrl&&(norm(x.trackName).includes(T)||T.includes(norm(x.trackName)))&&(norm(x.artistName).includes(A)||A.includes(norm(x.artistName))));
+ return hit&&hit.previewUrl;
+}
+const clip={timer:null,mode:null,left:0,
+ async start(s){
+  this.stop();spin(true);$('#sub').textContent='Buscando el fragmento…';
+  if(s.title){try{const u=s._pv||(s._pv=await itunes(s));if(u){this.mode='au';au.src=u;au.currentTime=0;await au.play();this.count();return}}catch(e){}}
+  if(s.yt&&!framed){this.mode='yt';playEmbed(s.yt);this.count();return}
+  this.mode=null;spin(false);$('#sub').textContent='No encontré un fragmento para esta canción: ábrela en YouTube Music.';$('#bExt')?.classList.add('main');
+ },
+ count(){this.left=clipLen||9999;this.tick()},
+ tick(){clearTimeout(this.timer);$('#sub').textContent=clipLen?'Suena el fragmento · '+this.left+' s':'Sonando';if(clipLen&&this.left<=0){this.pause();$('#sub').textContent='Fin del fragmento. ¿Ya apostaron? Revela o escúchala otra vez.';return}this.timer=setTimeout(()=>{if(!this.paused){this.left--;}this.tick()},1000)},
+ paused:false,
+ pause(){this.paused=true;au.pause();try{player&&player.pauseVideo()}catch(e){}spin(false);const b=$('#bPP');if(b)b.textContent='Seguir'},
+ toggle(){if(!this.mode)return;if(this.paused){this.paused=false;this.mode==='au'?au.play():player.playVideo();spin(true);$('#bPP').textContent='Pausa';if(this.left<=0)this.left=clipLen||9999;this.tick()}else this.pause()},
+ stop(){clearTimeout(this.timer);this.paused=false;au.pause();try{player&&player.stopVideo()}catch(e){}spin(false)}
+};
+function unlockAudio(){if(framed||unlockAudio.done)return;unlockAudio.done=1;au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';au.play().catch(()=>{})}
+document.addEventListener('pointerdown',unlockAudio,{once:true});
+function loadYT(){if(framed||window.YT)return;const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';document.head.append(t)}
+window.onYouTubeIframeAPIReady=()=>{ytReady=true};
+function playEmbed(id){
+ if(!ytReady){setTimeout(()=>playEmbed(id),300);return}
+ const v={videoId:id,startSeconds:ytStart};
+ if(player){player.loadVideoById(v);return}
+ player=new YT.Player('yt',{width:200,height:200,videoId:id,playerVars:{autoplay:1,controls:0,playsinline:1,start:ytStart},events:{onReady:e=>e.target.playVideo()}});
+}
+const stopEmbed=()=>clip.stop();
+
+/* ---------- scanning ---------- */
+const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+function decode(src,w,h){const k=Math.min(1,900/Math.max(w,h));cv.width=w*k|0;cv.height=h*k|0;cx.drawImage(src,0,0,cv.width,cv.height);const d=cx.getImageData(0,0,cv.width,cv.height);const r=jsQR(d.data,d.width,d.height,{inversionAttempts:'attemptBoth'});return r&&r.data}
+async function startCam(){
+ if(!navigator.mediaDevices?.getUserMedia){camFail();return}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){camFail();return}
+ camOK=true;const v=document.createElement('video');v.playsInline=true;v.muted=true;v.srcObject=stream;$('#disc').append(v);await v.play().catch(()=>{});
+ $('#status').textContent='Buscando QR…';
+ const tick=()=>{if(!stream)return;if(v.videoWidth){const t=decode(v,v.videoWidth,v.videoHeight);if(t){stopCam();navigator.vibrate?.(60);show(resolve(t));return}}setTimeout(tick,180)};tick();
+}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}document.querySelectorAll('#disc video').forEach(v=>v.remove())}
+function camFail(){$('#bCam').hidden=true;toast('La cámara en vivo no está disponible aquí: usa “Foto de la carta”')}
+$('#bCam').onclick=()=>{stopEmbed();stream?stopCam():startCam()};
+$('#fPhoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const t=decode(img,img.naturalWidth,img.naturalHeight);URL.revokeObjectURL(img.src);e.target.value='';t?show(resolve(t)):toast('No encontré un QR en la foto. Prueba más cerca y con luz.')};img.src=URL.createObjectURL(f)};
+$('#bRand').onclick=()=>{const a=allSongs();if(!a.length)return;stopEmbed();stopCam();const s=a[Math.random()*a.length|0];show({song:s,label:'Al azar · '+(s.src||'Mis canciones')})};
+$('#fManual').onsubmit=e=>{e.preventDefault();const t=$('#iManual').value;if(t.trim()){stopEmbed();show(resolve(t))}};
+
+/* ---------- song list ---------- */
+function filtered(){const q=$('#q').value.toLowerCase(),src=$('#fSrc').value,y=$('#fYear').value,yt=$('#fYt').value;return allSongs().filter(s=>(!q||(s.title+' '+s.artist).toLowerCase().includes(q))&&(!src||(src==='pool'?s.pool:s.kind===src))&&(!y||String(s.year)===y)&&(!yt||(!!s.yt)===(yt==='1'))).sort((a,b)=>b.year-a.year||a.title.localeCompare(b.title))}
+function renderList(){
+ const ys=[...new Set(allSongs().map(s=>s.year))].sort((a,b)=>b-a),fy=$('#fYear'),keep=fy.value;fy.innerHTML='<option value="">Todos</option>'+ys.map(y=>'<option>'+esc(y)+'</option>').join('');fy.value=keep;
+ const L=filtered();$('#cnt').textContent=L.length+' canciones · '+L.filter(s=>s.yt).length+' con enlace fijo';
+ $('#tb').innerHTML=L.slice(0,shown).map(s=>'<tr><td>'+esc(s.year)+'</td><td><b>'+esc(s.title)+'</b></td><td>'+esc(s.artist)+'</td><td>'+(s.yt?'<a class="ok" href="https://music.youtube.com/watch?v='+esc(s.yt)+'" target="_blank" rel="noopener">fijo</a>':'<a class="miss" href="'+esc(searchUrl(s))+'" target="_blank" rel="noopener">búsqueda</a>')+'</td><td><div class="row"><button data-ed="'+esc(s.id)+'">Editar</button>'+(s.kind==='mine'?'<button data-del="'+esc(s.id)+'">Borrar</button>':'')+'</div></td></tr>').join('');
+ $('#bMore').hidden=L.length<=shown;
+}
+['#q','#fSrc','#fYear','#fYt'].forEach(s=>$(s).addEventListener('input',()=>{shown=200;renderList()}));
+$('#bMore').onclick=()=>{shown+=200;renderList()};
+let editing=null;
+function openSong(s){editing=s||null;$('#dlgT').textContent=s?'Editar canción':'Agregar canción';$('#sT').value=s?.title||'';$('#sA').value=s?.artist||'';$('#sY').value=s?.year||'';$('#sL').value=s?.yt?'https://music.youtube.com/watch?v='+s.yt:'';['#sT','#sA','#sY'].forEach(i=>$(i).disabled=!!s&&s.kind!=='mine');$('#dlg').showModal()}
+$('#bAdd').onclick=()=>openSong();
+$('#tb').onclick=e=>{const ed=e.target.dataset.ed,del=e.target.dataset.del;if(ed)openSong(allSongs().find(s=>s.id===ed));if(del){mine=mine.filter(s=>s.id!==del);store.set('mine',mine);renderList();toast('Canción borrada')}};
+$('#fSong').onsubmit=e=>{
+ if(e.submitter?.value!=='ok')return;
+ const yt=ytId($('#sL').value);
+ if($('#sL').value.trim()&&!yt){e.preventDefault();toast('Ese enlace no parece de YouTube');return}
+ if(editing&&editing.kind!=='mine'){yt?over[editing.id]=yt:delete over[editing.id];store.set('over',over)}
+ else{const s={id:editing?.id||'my'+Date.now().toString(36),title:$('#sT').value.trim(),artist:$('#sA').value.trim(),year:+$('#sY').value,yt,src:'Mis canciones'};mine=editing?mine.map(x=>x.id===s.id?s:x):[...mine,s];store.set('mine',mine)}
+ renderList();toast('Guardado');
+};
+$('#bIO').onclick=()=>{$('#ta').value='';$('#dlgIO').showModal()};
+$('#bClose').onclick=()=>$('#dlgIO').close();
+$('#bImp').onclick=()=>{let n=0;for(const l of $('#ta').value.split('\n')){const [t,a,y,u]=l.split(/[;\t]/).map(x=>(x||'').trim());if(t&&a&&+y){mine.push({id:'my'+Date.now().toString(36)+n,title:t,artist:a,year:+y,yt:ytId(u),src:'Mis canciones'});n++}}store.set('mine',mine);renderList();toast(n+' canciones importadas');$('#dlgIO').close()};
+$('#bExp').onclick=async()=>{const t=mine.map(s=>[s.title,s.artist,s.year,s.yt?'https://music.youtube.com/watch?v='+s.yt:''].join(';')).join('\n');$('#ta').value=t;try{await navigator.clipboard.writeText(t);toast('Copiado')}catch(e){$('#ta').select();toast('Selecciona y copia el texto')}};
+
+/* ---------- printable cards ---------- */
+function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}
+const PAL=[['#ff3d8b','#fff'],['#ffd23f','#16121a'],['#35d4ff','#16121a'],['#ff7a1a','#16121a'],['#8f5bff','#fff'],['#3fe07a','#16121a'],['#ff4545','#fff'],['#f4f0f6','#16121a']];
+const CARDCSS=`.k{flex:none;width:var(--s);height:var(--s);box-sizing:border-box;position:relative;overflow:hidden;font-family:Archivo,Arial,sans-serif;border-radius:calc(var(--s)*.06)}
+.k.f{background:#0d0b10;display:grid;place-items:center}
+.k.f::before{content:"";position:absolute;inset:4%;border-radius:50%;background:repeating-radial-gradient(circle,#0d0b10 0 calc(var(--s)*.018),#2a2530 calc(var(--s)*.018) calc(var(--s)*.022))}
+.k.f .q{position:relative;width:50%;aspect-ratio:1;background:#fff;border-radius:8%;padding:calc(var(--s)*.03);box-sizing:content-box}
+.k.f .q svg{width:100%;height:100%;display:block}
+.k.f small{position:absolute;bottom:5%;width:100%;text-align:center;color:#6c6474;font-size:calc(var(--s)*.05);letter-spacing:.02em}
+.k.b{display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(var(--s)*.09) calc(var(--s)*.08);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.k.b>div{width:100%}
+.k.b .a{font-weight:700;font-size:calc(var(--s)*.085);line-height:1.15}
+.k.b .y{font-family:"Archivo Black",Arial Black,sans-serif;font-size:calc(var(--s)*.3);line-height:1;letter-spacing:-.02em}
+.k.b .t{font-style:italic;font-size:calc(var(--s)*.08);line-height:1.15}`;
+const fit=t=>String(t).length>34?' style="font-size:calc(var(--s)*.062)"':'';
+const front=s=>'<div class="k f"><div class="q">'+qrSvg(cardUrl(s))+'</div><small>Año a Año</small></div>';
+const back=(s,i)=>{const [bg,fg]=PAL[i%PAL.length];return '<div class="k b" style="background:'+bg+';color:'+fg+'"><div class="a"'+fit(s.artist)+'>'+esc(s.artist)+'</div><div class="y">'+esc(s.year)+'</div><div class="t"'+fit(s.title)+'>'+esc(s.title)+'</div></div>'};
+let cardMM=store.get('mm',65);
+function sheetHtml(L){
+ const cols=Math.floor(202/(cardMM+2)),rows=Math.floor(289/(cardMM+2)),per=cols*rows,pages=[];
+ for(let i=0;i<L.length;i+=per){const g=L.slice(i,i+per);
+  pages.push('<div class="pg">'+g.map(front).join('')+'</div>');
+  const R=[];for(let r=0;r<g.length;r+=cols){const row=g.slice(r,r+cols).map((s,j)=>back(s,i+r+j));while(row.length<cols)row.push('<div class="k"></div>');R.push(row.reverse().join(''))}
+  pages.push('<div class="pg">'+R.join('')+'</div>')}
+ return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Cartas Año a Año</title><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"><style>@page{size:A4;margin:5mm}body{margin:0}.pg{--s:'+cardMM+'mm;display:grid;grid-template-columns:repeat('+cols+',var(--s));grid-auto-rows:var(--s);gap:2mm;justify-content:center;page-break-after:always}.pg:last-child{page-break-after:auto}'+CARDCSS+'</style></head><body>'+pages.join('')+'</body></html>';
+}
+function renderPreview(){const L=filtered(),per=Math.floor(202/(cardMM+2))*Math.floor(289/(cardMM+2));$('#pcnt').textContent=L.length+' cartas · '+Math.ceil(L.length/per)+' hojas A4 de frentes + '+Math.ceil(L.length/per)+' de reversos';$('#preview').innerHTML=L.slice(0,8).map((s,i)=>front(s)+back(s,i)).join('')+(L.length>8?'<p class="note" style="width:100%">Vista previa de las primeras 8.</p>':'')}
+$('#bPrint').onclick=()=>{const w=framed?null:window.open('','_blank');if(w){w.document.write(sheetHtml(filtered()));w.document.close();setTimeout(()=>w.print(),400)}else toast('Aquí no se puede imprimir directo: usa Descargar o Copiar HTML')};
+$('#bCopyHtml').onclick=async()=>{try{await navigator.clipboard.writeText(sheetHtml(filtered()));toast('HTML copiado: pégalo en un archivo .html y ábrelo para imprimir')}catch(e){toast('No se pudo copiar')}};
+let dl=null;
+$('#bSave').onclick=async()=>{try{await dl.save({filename:'cartas-ano-a-ano.html',data:sheetHtml(filtered())});toast('Hoja descargada: ábrela e imprime')}catch(e){toast('Descarga cancelada')}};
+
+{const st=document.createElement('style');st.textContent=CARDCSS;document.head.append(st)}
+$('#sMM').value=cardMM;$('#sMM').onchange=e=>{cardMM=+e.target.value;store.set('mm',cardMM);renderPreview()};
+/* ---------- settings ---------- */
+$('#sLen').value=clipLen;$('#sLen').onchange=e=>{clipLen=+e.target.value;store.set('len',clipLen)};$('#sYts').value=ytStart;$('#sYts').onchange=e=>{ytStart=+e.target.value||0;store.set('yts',ytStart)};
+$('#sOpen').value=openIn;$('#sOpen').onchange=e=>{openIn=e.target.value;store.set('open',openIn)};
+$('#modeNote').textContent=framed?'Aquí dentro de Claude la canción se abre en la app de YouTube Music. En la versión publicada en GitHub Pages suena un fragmento dentro de la app, con cámara en vivo.':'El fragmento suena dentro de la app. Este botón es solo para abrir la canción completa.';
+function renderSettings(){$('#eds').innerHTML=EDS.map(e=>'<tr><td>'+esc(e.name)+'</td><td><code>'+esc(e.key)+'</code></td><td>'+Object.keys(e.cards).length+'</td></tr>').join('');$('#mapCnt').textContent=Object.keys(maps).length+' cartas asignadas en este equipo.'}
+
+/* ---------- start ---------- */
+(async()=>{
+ route();loadYT();
+ try{const [a,b,c]=await Promise.all(['hitster','billboard','pool'].map(n=>fetch('data/'+n+'.json').then(r=>r.json())));EDS=a;BB=b;POOL=c}catch(e){toast('No se pudieron cargar los datos')}
+ renderSettings();route();
+ if(window.claude?.use){try{dl=await claude.use('downloads');if(dl)$('#bSave').hidden=false}catch(e){}}
+})();
+}
+</script>
+</body>
+</html>
