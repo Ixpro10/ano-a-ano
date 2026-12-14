@@ -42,6 +42,8 @@ label{font-weight:600;font-size:14px;display:grid;gap:4px}
 @media(prefers-reduced-motion:reduce){.disc.spin{animation:none}}
 .disc video{position:absolute;inset:12%;width:76%;height:76%;object-fit:cover;border-radius:50%;z-index:3;border:4px solid var(--sun)}
 #ytwrap{position:absolute;width:200px;height:200px;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.01;pointer-events:none;z-index:1;overflow:hidden}
+.status.wait{color:var(--sun);font-size:clamp(34px,8vw,56px)}
+.full{margin-top:12px}
 .status{font-family:"Archivo Black",sans-serif;font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 8px}
 .panel{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:14px}
 .reveal{background:var(--sun);color:#16121a;border-radius:18px;padding:20px;text-align:center}
@@ -142,7 +144,7 @@ textarea{width:100%;min-height:140px;font:14px ui-monospace,monospace;border-rad
    <p class="note" id="sub">Apunta la cámara al código QR. También puedes sacarle una foto o sacar una canción al azar.</p>
    <div class="row" style="margin-block:16px">
     <button class="main" id="bCam">Escanear con cámara</button>
-    <label class="btn" for="fPhoto" style="display:inline-flex">Foto de la carta</label>
+    <label class="btn" for="fPhoto" style="display:inline-flex" onclick="unlock()">Foto de la carta</label>
     <input type="file" id="fPhoto" accept="image/*" capture="environment" hidden>
     <button id="bRand">Canción al azar</button>
    </div>
@@ -282,7 +284,7 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearT
 const views=['inicio','jugar','reglas','canciones','cartas','ajustes'],titles={inicio:'',jugar:'Jugar',reglas:'Reglas y más',canciones:'Canciones',cartas:'Imprimir cartas',ajustes:'Ajustes'};
 function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';views.forEach(n=>$('#v-'+n).hidden=n!==v);$('#bBack').hidden=v==='inicio';$('#bGear').hidden=v==='ajustes'||v==='inicio';$('#hTitle').textContent=titles[v];scrollTo(0,0);if(v==='canciones')renderList();if(v==='cartas')renderPreview();if(v==='ajustes')paintSettings();if(v==='inicio')homeLine();if(v!=='jugar'){stopCam();try{clip.stop()}catch(e){}}}
 addEventListener('hashchange',route);
-$('#bBack').onclick=()=>{location.hash=['canciones','cartas'].includes(location.hash.slice(1))&&history.length>1?'reglas':'inicio'};$('#bGear').onclick=$('#bGear2').onclick=()=>location.hash='ajustes';$('#bRules').onclick=()=>location.hash='reglas';$('#bPlayNow').onclick=()=>{location.hash='jugar';setTimeout(()=>{if(!framed&&!stream)startCam()},50)};
+$('#bBack').onclick=()=>{location.hash=['canciones','cartas'].includes(location.hash.slice(1))&&history.length>1?'reglas':'inicio'};$('#bGear').onclick=$('#bGear2').onclick=()=>location.hash='ajustes';$('#bRules').onclick=()=>location.hash='reglas';$('#bPlayNow').onclick=()=>{unlock();location.hash='jugar';setTimeout(()=>{if(!framed&&!stream)startCam()},50)};
 
 /* ---------- data ---------- */
 const ytId=u=>{const m=String(u||'').match(/(?:v=|youtu\.be\/|\/shorts\/|\/embed\/)([\w-]{11})/);return m?m[1]:''};
@@ -338,8 +340,8 @@ function show(r){
  const ext=s.sp&&!s.yt&&(!s.title||srcMode==='sp')?'<a class="btn'+(framed?' main':'')+'" id="bExt" href="https://open.spotify.com/track/'+esc(s.sp)+'" target="_blank" rel="noopener">Abrir en Spotify</a>':'<a class="btn'+(framed?' main':'')+'" id="bExt" href="'+esc(s.q?'https://music.youtube.com/search?q='+encodeURIComponent(s.q):playUrl(s))+'" target="_blank" rel="noopener">Abrir en '+(openIn==='yt'?'YouTube':'YouTube Music')+'</a>';
  const emb=framed?'':'<button class="main" id="bArm" disabled>'+(trig()==='count'?'Escuchar (cuenta atrás)':trig()!=='tap'?'Toca y pon el teléfono boca abajo':'Escuchar')+'</button><button id="bAgain" hidden>Otra vez</button><button id="bPP" hidden>Pausa</button>';
  $('#ctrl').innerHTML=emb+ext+(s.title?'<button class="sun" id="bRev">Revelar</button>':'')+'<button id="bNext">Siguiente carta</button>';
- if(emb){clip.prep(s);const lbl=$('#bArm').textContent;$('#bArm').textContent='Cargando fragmento…';clip.ready.then(()=>{const b=$('#bArm');if(b&&!clip.armed){b.disabled=false;b.textContent=lbl}});$('#sub').textContent=s.sp&&!s.title&&srcMode!=='sp'?'Esta edición solo suena con Spotify: vincúlalo en Ajustes, o toca “Abrir en Spotify”.':trig()==='gyro'||trig()==='cam'?'Toca el botón y pon el teléfono boca abajo: la canción empieza sola.':'Toca Escuchar cuando estén listos.';$('#bArm').onclick=()=>clip.arm();$('#bAgain').onclick=()=>clip.go();$('#bPP').onclick=()=>clip.toggle()}else spin(true);
- if($('#bRev'))$('#bRev').onclick=()=>{$('#rev').innerHTML='<div class="reveal"><div class="yr">'+esc(s.year||'¿?')+'</div><div class="tt">'+esc(s.title)+'</div><div>'+esc(s.artist)+'</div>'+(s.off?'<div class="hint">Año según Spotify: si la carta dice otro, vale el de la carta.</div>':'')+'</div>';$('#bRev').remove()};
+ if(emb){clip.prep(s);const lbl=$('#bArm').textContent;$('#bArm').textContent='Cargando fragmento…';const auto=unlocked&&(trig()==='gyro'||trig()==='cam')&&!(s.sp&&!s.title&&srcMode!=='sp');if(auto){$('#status').textContent='Da vuelta el teléfono';$('#status').classList.add('wait')}clip.ready.then(()=>{const b=$('#bArm');if(b&&!clip.armed){b.disabled=false;b.textContent=lbl;if(auto&&clip.s===s)clip.arm()}});$('#sub').textContent=auto?'Ponlo boca abajo y la canción empieza sola. Cuando lo vuelvas a dar vuelta, verás la respuesta.':s.sp&&!s.title&&srcMode!=='sp'?'Esta edición solo suena con Spotify: vincúlalo en Ajustes, o toca “Abrir en Spotify”.':trig()==='gyro'||trig()==='cam'?'Toca el botón y pon el teléfono boca abajo: la canción empieza sola.':'Toca Escuchar cuando estén listos.';$('#bArm').onclick=()=>clip.arm();$('#bAgain').onclick=()=>clip.go();$('#bPP').onclick=()=>clip.toggle()}else spin(true);
+ if($('#bRev'))$('#bRev').onclick=()=>{clip.pause();revealSong(s)};
  $('#bNext').onclick=()=>{clip.stop();$('#pPlay').hidden=true;$('#status').textContent='Escanea una carta';$('#sub').textContent=camOK?'Apunta la cámara al código QR.':'Saca una foto de la siguiente carta.';spin(false);if(camOK)startCam()};
 }
 function assignForm(key){
@@ -402,16 +404,35 @@ const SP={
 const spErr=e=>e==='nodev'?'Abre la app de Spotify en este teléfono, pon cualquier canción un segundo y vuelve.':e==='premium'?'Spotify solo permite controlar la música con Premium.':e==='login'?'Vuelve a conectar Spotify en “Cambiar fuente de sonido”.':'Spotify respondió con un error ('+e+').';
 
 /* ---------- front camera: the phone is face down when the selfie camera sees black ---------- */
-async function watchDark(cb){
+async function watchDark(cb,up){
  let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:160},height:{ideal:120}},audio:false})}catch(e){return null}
  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.srcObject=st;v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.append(v);await v.play().catch(()=>{});
  const c=document.createElement('canvas');c.width=32;c.height=24;const x=c.getContext('2d',{willReadFrequently:true});let n=0,k=0,base=null,done=false;
  const stop=()=>{if(done)return;done=true;clearInterval(t);st.getTracks().forEach(k=>k.stop());v.remove()};
- const t=setInterval(()=>{if(!v.videoWidth)return;x.drawImage(v,0,0,32,24);const d=x.getImageData(0,0,32,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;const L=s/768;if(++k%5===0)dbg('Brillo cámara: '+L.toFixed(0)+' (negro < 28)');if(base==null&&k>2)base=L;n=(L<28||(base>60&&L<base*.2))?n+1:0;if(n>=3){stop();cb()}},200);
+ const t=setInterval(()=>{if(!v.videoWidth)return;x.drawImage(v,0,0,32,24);const d=x.getImageData(0,0,32,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;const L=s/768;if(++k%5===0)dbg('Brillo cámara: '+L.toFixed(0)+' (negro < 28)');if(base==null&&k>2)base=L;n=(up?L>45:(L<28||(base>60&&L<base*.2)))?n+1:0;if(n>=3){stop();cb()}},200);
  return stop;
 }
-function watchTilt(cb){let seen=false,live=true;const on=e=>{if(e.beta==null)return;seen=true;if(Math.abs(e.beta)>140&&live){off();cb()}};const off=()=>{live=false;removeEventListener('deviceorientation',on)};addEventListener('deviceorientation',on);setTimeout(()=>{if(!seen&&live){off();cb()}},1500);return off}
+function watchTilt(cb,up){let seen=false,live=true,since=0;const on=e=>{if(e.beta==null)return;seen=true;const hit=up?Math.abs(e.beta)<70:Math.abs(e.beta)>140;if(!hit){since=0;return}if(up&&!since){since=Date.now();return}if((!up||Date.now()-since>400)&&live){off();cb()}};const off=()=>{live=false;removeEventListener('deviceorientation',on)};addEventListener('deviceorientation',on);setTimeout(()=>{if(!seen&&live){off();if(!up)cb()}},1500);return off}
 
+/* One tap at game start unlocks sound and motion for the whole game, so later cards need no tap. */
+let unlocked=false,motionOK=null;
+function unlock(){
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ if(!unlocked){au.src=silence;au.loop=true;au.muted=true;au.play().then(()=>{unlocked=true;dbg('Sonido desbloqueado al empezar')},e=>dbg('Desbloqueo falló: '+e.name))}
+ if(motionOK===null&&trig()==='gyro'){motionOK='pending';try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().then(r=>{motionOK=r==='granted';dbg('Permiso movimiento: '+r)},()=>motionOK=false);else motionOK=true}catch(e){motionOK=false}}
+}
+function fullOpts(s){
+ const q=encodeURIComponent((s.artist+' '+s.title).trim());
+ const sp=s.sp?'https://open.spotify.com/track/'+s.sp:'https://open.spotify.com/search/'+q;
+ const ym=s.yt?'https://music.youtube.com/watch?v='+s.yt:'https://music.youtube.com/search?q='+q;
+ return '<div class="row full"><span class="note" style="width:100%">Escuchar completa:</span>'+(srcMode==='sp'&&!framed?'<button class="main" id="bFullSp">Seguir en tu Spotify</button>':'')+'<a class="btn" href="'+esc(sp)+'" target="_blank" rel="noopener">Spotify</a><a class="btn" href="'+esc(ym)+'" target="_blank" rel="noopener">YouTube Music</a></div>';
+}
+function revealSong(s){
+ if(!s||!s.title||$('#rev .reveal'))return;
+ $('#rev').innerHTML='<div class="reveal"><div class="yr">'+esc(s.year||'¿?')+'</div><div class="tt">'+esc(s.title)+'</div><div>'+esc(s.artist)+'</div>'+(s.off?'<div class="hint">Año según Spotify: si la carta dice otro, vale el de la carta.</div>':'')+'</div>'+fullOpts(s);
+ $('#bRev')?.remove();$('#status').classList.remove('wait');$('#status').textContent='¿Acertaron?';
+ const b=$('#bFullSp');if(b)b.onclick=async()=>{clip.stop();const u=s.sp?'spotify:track:'+s.sp:clip.uri||await SP.find(s).catch(()=>null);if(!u){toast('No la encontré en Spotify');return}try{await SP.play(u,0);toast('Sonando completa en Spotify')}catch(e){toast(spErr(e))}};
+}
 const clip={s:null,src:null,uri:null,mode:null,timer:null,left:0,paused:false,armed:false,job:0,off:null,
  prep(s){this.stop();this.s=s;this.src=null;this.uri=null;this.mode=null;const j=++this.job;
   const pv=async()=>{if(s.pv){this.src=s.pv;this.mode='au';au.src=s.pv;au.load();dbg('Adelanto oficial (Spotify)');return true}if(!s.title)return false;try{const u=s._pv||(s._pv=await itunes(s));dbg('Adelanto Apple: '+(u?'encontrado':'no encontrado'));if(j===this.job&&u){this.src=u;this.mode='au';au.src=u;au.load();return true}}catch(e){dbg('Adelanto Apple: error '+e)}return false};
@@ -432,14 +453,15 @@ const clip={s:null,src:null,uri:null,mode:null,timer:null,left:0,paused:false,ar
   this.armed=true;b.textContent='Esperando… pon el teléfono boca abajo';b.disabled=true;
   if(!$('#bNow')){const n=document.createElement('button');n.id='bNow';n.textContent='Sonar ya';n.onclick=()=>{n.remove();this.go()};b.after(n)}
   const fire=()=>{if(this.armed)this.go()};
-  if(tg==='cam'){this.off=await watchDark(fire);dbg('Cámara frontal: '+(this.off?'encendida':'no disponible'));if(this.off){$('#sub').textContent='Pon el teléfono boca abajo: cuando la cámara frontal quede a oscuras, empieza la canción.';return}toast('No pude usar la cámara frontal: uso el sensor de movimiento')}
+  if(tg==='cam'){this.off=await watchDark(fire);dbg('Cámara frontal: '+(this.off?'encendida':'no disponible'));if(this.off){this.flipWay='cam';$('#sub').textContent='Pon el teléfono boca abajo: cuando la cámara frontal quede a oscuras, empieza la canción.';return}toast('No pude usar la cámara frontal: uso el sensor de movimiento')}
   let perm='granted';
-  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)perm=await DeviceOrientationEvent.requestPermission()}catch(e){perm='denied'}
+  if(motionOK===true)perm='granted';else if(motionOK===false)perm='denied';else try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)perm=await DeviceOrientationEvent.requestPermission()}catch(e){perm='denied'}
   dbg('Permiso movimiento: '+perm);if(perm!=='granted'){toast('Sin permiso de movimiento: suena al tiro');this.go();return}
-  $('#sub').textContent='Pon el teléfono boca abajo para que suene.';
+  $('#sub').textContent='Pon el teléfono boca abajo para que suene.';this.flipWay='gyro';
   this.off=watchTilt(fire);
  },
  async go(){
+  const fw=this.flipWay;this.flipWay=null;if(fw)setTimeout(()=>this.watchUp(fw),1200);$('#status').classList.remove('wait');$('#status').textContent='¿De qué año es?';
   this.armed=false;if(this.off){this.off();this.off=null}$('#bNow')?.remove();
   dbg('Disparo: sonar');$('#sub').textContent='Preparando…';await this.ready;
   $('#bArm')&&($('#bArm').hidden=true);$('#bAgain').hidden=false;$('#bPP').hidden=false;$('#bPP').textContent='Pausa';
@@ -449,12 +471,13 @@ const clip={s:null,src:null,uri:null,mode:null,timer:null,left:0,paused:false,ar
   if(this.mode==='yt'&&!framed){au.pause();playEmbed(this.s.yt,false);this.count();navigator.vibrate?.(80);return}
   au.pause();spin(false);$('#sub').textContent=this.s&&this.s.sp&&!this.s.title?'Esta edición solo suena con Spotify: vincúlalo en Ajustes o toca “Abrir en Spotify”.':'No encontré un fragmento para esta canción: ábrela en YouTube Music.';$('#bExt')?.classList.add('main');
  },
+ async watchUp(fw){const s=this.s,j=this.job;const fire=()=>{this.upOff=null;if(j!==this.job||this.s!==s)return;dbg('Teléfono dado vuelta: revelar');this.pause();clearTimeout(this.timer);this.left=0;revealSong(s);$('#sub').textContent='Fragmento detenido. Puedes escucharla completa o pasar a la siguiente carta.';navigator.vibrate?.(40)};this.upOff=fw==='cam'?await watchDark(fire,true):watchTilt(fire,true);if(j!==this.job&&this.upOff){this.upOff();this.upOff=null}},
  blocked(){spin(false);$('#sub').textContent='El navegador bloqueó el sonido: toca “Otra vez”.'},
  count(){this.left=(clipLen===0&&this.mode==='au')?30:(clipLen||9999);this.tick()},
  tick(){clearTimeout(this.timer);$('#sub').textContent=this.left<9000?'Suena el fragmento · '+this.left+' s':'Sonando';if(this.left<=0){this.pause();$('#sub').textContent='Fin del fragmento. Revela la respuesta o escúchala otra vez.';return}this.timer=setTimeout(()=>{if(!this.paused)this.left--;this.tick()},1000)},
  pause(){this.paused=true;au.pause();if(this.mode==='sp')SP.pause();try{player&&player.pauseVideo()}catch(e){}spin(false);const b=$('#bPP');if(b)b.textContent='Seguir'},
  toggle(){if(!this.mode||this.mode==='none')return;if(this.paused){if(this.left<=0){this.go();return}this.paused=false;this.mode==='au'?au.play():this.mode==='sp'?SP.resume():player.playVideo();spin(true);$('#bPP').textContent='Pausa';this.tick()}else this.pause()},
- stop(){au.loop=false;const wasSp=this.mode==='sp'&&!this.paused&&this.timer;this.job++;this.armed=false;if(this.off){this.off();this.off=null}clearTimeout(this.timer);this.timer=null;this.paused=false;au.pause();if(wasSp)SP.pause();try{player&&player.stopVideo()}catch(e){}spin(false)}
+ stop(){au.loop=false;const wasSp=this.mode==='sp'&&!this.paused&&this.timer;this.job++;this.armed=false;this.flipWay=null;if(this.off){this.off();this.off=null}if(this.upOff){this.upOff();this.upOff=null}clearTimeout(this.timer);this.timer=null;this.paused=false;au.pause();if(wasSp)SP.pause();try{player&&player.stopVideo()}catch(e){}spin(false)}
 };
 
 /* ---------- settings screen ---------- */
@@ -506,10 +529,10 @@ async function startCam(){
 }
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}document.querySelectorAll('#disc video').forEach(v=>v.remove())}
 function camFail(){$('#bCam').hidden=true;toast('La cámara en vivo no está disponible aquí: usa “Foto de la carta”')}
-$('#bCam').onclick=()=>{stopEmbed();stream?stopCam():startCam()};
+$('#bCam').onclick=()=>{unlock();stopEmbed();stream?stopCam():startCam()};
 $('#fPhoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const t=decode(img,img.naturalWidth,img.naturalHeight);URL.revokeObjectURL(img.src);e.target.value='';t?show(resolve(t)):toast('No encontré un QR en la foto. Prueba más cerca y con luz.')};img.src=URL.createObjectURL(f)};
-$('#bRand').onclick=()=>{const a=allSongs();if(!a.length)return;stopEmbed();stopCam();const s=a[Math.random()*a.length|0];show({song:s,label:'Al azar · '+(s.src||'Mis canciones')})};
-$('#fManual').onsubmit=e=>{e.preventDefault();const t=$('#iManual').value;if(t.trim()){stopEmbed();show(resolve(t))}};
+$('#bRand').onclick=()=>{unlock();const a=allSongs();if(!a.length)return;stopEmbed();stopCam();const s=a[Math.random()*a.length|0];show({song:s,label:'Al azar · '+(s.src||'Mis canciones')})};
+$('#fManual').onsubmit=e=>{e.preventDefault();unlock();const t=$('#iManual').value;if(t.trim()){stopEmbed();show(resolve(t))}};
 
 /* ---------- song list ---------- */
 function filtered(){const q=$('#q').value.toLowerCase(),src=$('#fSrc').value,y=$('#fYear').value,yt=$('#fYt').value;return allSongs().filter(s=>(!q||(s.title+' '+s.artist).toLowerCase().includes(q))&&(!src||(src==='pool'?s.pool:s.kind===src))&&(!y||String(s.year)===y)&&(!yt||(!!s.yt)===(yt==='1'))).sort((a,b)=>b.year-a.year||a.title.localeCompare(b.title))}
