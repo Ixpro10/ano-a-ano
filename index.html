@@ -95,6 +95,56 @@ textarea{width:100%;min-height:140px;font:14px ui-monospace,monospace;border-rad
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 #toast.on{opacity:1}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+/* ---------- full-screen game (scan → flip → reveal) ---------- */
+#game{position:fixed;inset:0;z-index:50;color:#fff;background:radial-gradient(120% 80% at 80% 20%,#3a1d4f 0,transparent 60%),radial-gradient(100% 70% at 10% 90%,#4a1430 0,transparent 60%),#17101f;display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#game .gtop{position:relative;z-index:3;display:flex;justify-content:center;align-items:center;min-height:84px;padding:14px 70px 0}
+#game .gx{position:absolute;right:14px;top:14px;border:0;background:transparent;color:#fff;font-size:34px;line-height:1;min-width:56px;min-height:56px;padding:0}
+#game .pill{background:rgba(255,255,255,.09);border-radius:999px;padding:8px 26px;text-align:center;line-height:1.2}
+#game .pill small{display:block;color:rgba(255,255,255,.55);font-size:13px}
+#game .pill b{font-weight:600;font-size:18px}
+#game .gst{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px 22px 24px;text-align:center;min-height:0}
+#game[data-st=scan] .gs-scan,#game[data-st=flip] .gs-flip,#game[data-st=reveal] .gs-reveal,#game[data-st=msg] .gs-msg{display:flex}
+#game[data-st=scan]{background:#000}
+#game[data-st=scan] .pill{visibility:hidden}
+#gCam{position:absolute;inset:0;z-index:0;display:none}
+#game[data-st=scan] #gCam{display:block}
+#game h2{color:#fff}
+#gCam video{width:100%;height:100%;object-fit:cover}
+#gCam:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.35);-webkit-mask:linear-gradient(#000 0 0) exclude,linear-gradient(#000 0 0) center/min(70vw,330px) min(70vw,330px) no-repeat;mask:linear-gradient(#000 0 0) exclude,linear-gradient(#000 0 0) center/min(70vw,330px) min(70vw,330px) no-repeat}
+.gs-scan{position:relative;z-index:1}
+.frame{width:min(70vw,330px);aspect-ratio:1;position:relative;margin-top:-40px}
+.frame i{position:absolute;width:48px;height:48px;border:3px solid #fff;filter:drop-shadow(0 0 8px var(--sun)) drop-shadow(0 0 14px var(--sun))}
+.frame i:nth-child(1){left:0;top:0;border-width:3px 0 0 3px}.frame i:nth-child(2){right:0;top:0;border-width:3px 3px 0 0}
+.frame i:nth-child(3){left:0;bottom:0;border-width:0 0 3px 3px}.frame i:nth-child(4){right:0;bottom:0;border-width:0 3px 3px 0}
+.gs-scan p{font-size:20px;max-width:300px;margin:36px auto 0;text-shadow:0 1px 6px #000}
+.gs-scan .gbot{position:absolute;bottom:22px;left:0;right:0;display:flex;gap:10px;justify-content:center}
+#game .ghost{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;font-size:15px;min-height:44px;padding:8px 18px}
+.phone{width:min(46vw,210px);aspect-ratio:1/2.05;position:relative;perspective:900px;margin:auto 0}
+.phone .rot{position:absolute;inset:0;transform-style:preserve-3d;animation:flipme 3.2s ease-in-out infinite}
+.phone svg{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:visible}
+.phone .bk{transform:rotateY(180deg)}
+.phone .ln{fill:none;stroke:var(--sun);stroke-width:3;filter:drop-shadow(0 0 4px var(--sun)) drop-shadow(0 0 10px #ffb000)}
+.phone .nt{fill:none;stroke:var(--red2);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--red2)) drop-shadow(0 0 10px var(--red))}
+@keyframes flipme{0%,18%{transform:translateX(-38%) rotateY(0)}50%,68%{transform:translateX(38%) rotateY(180deg)}100%{transform:translateX(-38%) rotateY(360deg)}}
+@media (prefers-reduced-motion:reduce){.phone .rot{animation:none}}
+#gT{font:400 clamp(30px,9vw,46px)/1.05 "Archivo Black",sans-serif;text-transform:uppercase;margin:24px 0 10px;letter-spacing:.01em}
+#gS{font-size:19px;margin:0;color:rgba(255,255,255,.9);min-height:1.5em}
+.gs-flip .gbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+#game .big{width:100%;max-width:440px;min-height:64px;border-radius:18px;border:0;background:linear-gradient(180deg,var(--red2),var(--red));color:#fff;font:400 22px "Archivo Black",sans-serif;letter-spacing:.02em;text-transform:uppercase;position:relative;box-shadow:0 10px 30px rgba(229,23,63,.35)}
+#game .big:after{content:"→";position:absolute;right:22px;font-family:Archivo,sans-serif;font-size:30px}
+.gcard{width:100%;max-width:440px;border-radius:26px;padding:22px 22px 18px;text-align:left;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.4);margin:auto 0 18px}
+.gcard .art{width:62%;aspect-ratio:1;margin:8px auto 18px;border-radius:10px;background:rgba(0,0,0,.25) center/cover;box-shadow:0 10px 24px rgba(0,0,0,.4);display:grid;place-items:center;font-size:54px}
+.gcard h2{font-size:clamp(24px,7vw,32px);margin:0 0 6px;color:#fff}
+.gcard .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:rgba(255,255,255,.85);font-size:18px}
+.gcard .yr{background:rgba(0,0,0,.35);color:#fff;border-radius:6px;padding:1px 8px;font-weight:700;font-size:15px}
+.gcard .ctl{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:10px}
+.gcard .ctl button{border:0;background:transparent;color:#fff;font-size:28px;min-width:56px;min-height:56px;padding:0}
+.gcard .ctl .pp{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.95);color:#111;font-size:24px}
+.gcard .more{display:none;gap:8px;flex-wrap:wrap;margin-top:8px}
+.gcard.open .more{display:flex}
+.gcard .more a,.gcard .more button{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.4);color:#fff;font-size:15px;border-radius:999px;min-height:40px;padding:6px 14px}
+.gcard .hint{font-size:12px;opacity:.75;margin-top:8px}
+.gs-msg p{font-size:18px;max-width:420px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -269,6 +319,21 @@ textarea{width:100%;min-height:140px;font:14px ui-monospace,monospace;border-rad
 
 <script src="lib/jsQR.js"></script>
 <script src="lib/qrcode.js"></script>
+<div id="game" hidden data-st="scan" role="dialog" aria-modal="true" aria-label="Partida">
+ <div class="gtop"><div class="pill"><small>Modo de juego</small><b id="gMode"></b></div><button class="gx" id="gX" aria-label="Salir de la partida">✕</button></div>
+ <div id="gCam"></div>
+ <div class="gst gs-scan"><div class="frame"><i></i><i></i><i></i><i></i></div><p id="gHint">Escanea el reverso de la siguiente carta</p>
+  <div class="gbot"><label class="btn ghost" for="fPhoto" onclick="unlock()">Foto</label><button class="ghost" id="gRand">Al azar</button></div></div>
+ <div class="gst gs-flip">
+  <div class="phone" aria-hidden="true"><div class="rot">
+   <svg viewBox="0 0 100 205"><rect class="ln" x="4" y="2" width="92" height="200" rx="16"/><rect class="ln" x="34" y="10" width="32" height="9" rx="4.5"/><path class="ln" d="M2 40v12M2 58v18M2 80v18M98 64v28"/></svg>
+   <svg class="bk" viewBox="0 0 100 205"><rect class="ln" x="4" y="2" width="92" height="200" rx="16"/><rect class="ln" x="10" y="9" width="34" height="34" rx="9"/><circle class="ln" cx="21" cy="20" r="6"/><circle class="ln" cx="33" cy="32" r="6"/><path class="ln" d="M98 40v12M98 58v18M98 80v18M2 64v28"/><path class="nt" d="M62 36V12l12 6M62 36a6 5 0 1 1-1-.2M40 98V70l26-6v28M40 98a8 6 0 1 1-1-.2M66 92a8 6 0 1 1-1-.2M40 76l26-6"/></svg>
+  </div></div>
+  <h2 id="gT">Da vuelta el teléfono</h2><p id="gS">Entonces la música empezará</p>
+  <div class="gbtns" id="gB"></div></div>
+ <div class="gst gs-reveal"><div class="gcard" id="gCard"></div><button class="big" id="gNext">Siguiente carta</button></div>
+ <div class="gst gs-msg"><h2 id="gMT" style="font-size:28px;margin-bottom:10px"></h2><p id="gMS"></p><div class="gbtns" id="gMB" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"></div></div>
+</div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -284,7 +349,7 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearT
 const views=['inicio','jugar','reglas','canciones','cartas','ajustes'],titles={inicio:'',jugar:'Jugar',reglas:'Reglas y más',canciones:'Canciones',cartas:'Imprimir cartas',ajustes:'Ajustes'};
 function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';views.forEach(n=>$('#v-'+n).hidden=n!==v);$('#bBack').hidden=v==='inicio';$('#bGear').hidden=v==='ajustes'||v==='inicio';$('#hTitle').textContent=titles[v];scrollTo(0,0);if(v==='canciones')renderList();if(v==='cartas')renderPreview();if(v==='ajustes')paintSettings();if(v==='inicio')homeLine();if(v!=='jugar'){stopCam();try{clip.stop()}catch(e){}}}
 addEventListener('hashchange',route);
-$('#bBack').onclick=()=>{location.hash=['canciones','cartas'].includes(location.hash.slice(1))&&history.length>1?'reglas':'inicio'};$('#bGear').onclick=$('#bGear2').onclick=()=>location.hash='ajustes';$('#bRules').onclick=()=>location.hash='reglas';$('#bPlayNow').onclick=()=>{unlock();location.hash='jugar';setTimeout(()=>{if(!framed&&!stream)startCam()},50)};
+$('#bBack').onclick=()=>{location.hash=['canciones','cartas'].includes(location.hash.slice(1))&&history.length>1?'reglas':'inicio'};$('#bGear').onclick=$('#bGear2').onclick=()=>location.hash='ajustes';$('#bRules').onclick=()=>location.hash='reglas';$('#bPlayNow').onclick=()=>G.open();
 
 /* ---------- data ---------- */
 const ytId=u=>{const m=String(u||'').match(/(?:v=|youtu\.be\/|\/shorts\/|\/embed\/)([\w-]{11})/);return m?m[1]:''};
@@ -327,7 +392,7 @@ function resolve0(text){
 }
 
 /* ---------- play screen ---------- */
-function show(r){
+let show=function(r){
  $('#srcLine').innerHTML=framed?'':'Sonido: <b>'+esc(srcName[srcMode])+'</b> · <a href="#ajustes" id="srcCh">ajustes</a>';
  cur=r;$('#pPlay').hidden=false;$('#rev').innerHTML='';$('#assign').innerHTML='';
  $('#srcRow').innerHTML='<span class="tag">'+esc(r.label)+'</span>';
@@ -427,7 +492,7 @@ function watchTilt(cb,up){let seen=false,live=true,since=0;const on=e=>{if(e.bet
 let unlocked=false,motionOK=null;
 function unlock(){
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
- if(!unlocked){au.src=silence;au.loop=true;au.muted=true;au.play().then(()=>{unlocked=true;dbg('Sonido desbloqueado al empezar')},e=>dbg('Desbloqueo falló: '+e.name))}
+ if(!unlocked){au.src=silence;au.loop=true;au.muted=true;au.play().then(()=>{unlocked=true;dbg('Sonido desbloqueado al empezar')},e=>{if(e.name==='AbortError')unlocked=true;dbg('Desbloqueo: '+e.name)})}
  if(motionOK===null&&trig()==='gyro'){motionOK='pending';try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().then(r=>{motionOK=r==='granted';dbg('Permiso movimiento: '+r)},()=>motionOK=false);else motionOK=true}catch(e){motionOK=false}}
 }
 function fullOpts(s){
@@ -436,7 +501,7 @@ function fullOpts(s){
  const ym=s.yt?'https://music.youtube.com/watch?v='+s.yt:'https://music.youtube.com/search?q='+q;
  return '<div class="row full"><span class="note" style="width:100%">Escuchar completa:</span>'+(srcMode==='sp'&&!framed?'<button class="main" id="bFullSp">Seguir en tu Spotify</button>':'')+'<a class="btn" href="'+esc(sp)+'" target="_blank" rel="noopener">Spotify</a><a class="btn" href="'+esc(ym)+'" target="_blank" rel="noopener">YouTube Music</a></div>';
 }
-function revealSong(s){
+let revealSong=function(s){
  if(!s||!s.title||$('#rev .reveal'))return;
  $('#rev').innerHTML='<div class="reveal"><div class="yr">'+esc(s.year||'¿?')+'</div><div class="tt">'+esc(s.title)+'</div><div>'+esc(s.artist)+'</div>'+(s.off?'<div class="hint">Año según Spotify: si la carta dice otro, vale el de la carta.</div>':'')+'</div>'+fullOpts(s);
  $('#bRev')?.remove();$('#status').classList.remove('wait');$('#status').textContent='¿Acertaron?';
@@ -534,13 +599,13 @@ function decode(src,w,h){const k=Math.min(1,900/Math.max(w,h));cv.width=w*k|0;cv
 async function startCam(){
  if(!navigator.mediaDevices?.getUserMedia){camFail();return}
  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){camFail();return}
- camOK=true;const v=document.createElement('video');v.playsInline=true;v.muted=true;v.srcObject=stream;$('#disc').append(v);await v.play().catch(()=>{});
+ camOK=true;const v=document.createElement('video');v.playsInline=true;v.muted=true;v.srcObject=stream;(G.on?$('#gCam'):$('#disc')).append(v);await v.play().catch(()=>{});
  $('#status').textContent='Buscando QR…';
  const tick=()=>{if(!stream)return;if(v.videoWidth){const t=decode(v,v.videoWidth,v.videoHeight);if(t){stopCam();navigator.vibrate?.(60);show(resolve(t));return}}setTimeout(tick,180)};tick();
 }
-function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}document.querySelectorAll('#disc video').forEach(v=>v.remove())}
-function camFail(){$('#bCam').hidden=true;toast('La cámara en vivo no está disponible aquí: usa “Foto de la carta”')}
-$('#bCam').onclick=()=>{unlock();stopEmbed();stream?stopCam():startCam()};
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}document.querySelectorAll('#disc video,#gCam video').forEach(v=>v.remove())}
+function camFail(){if(G.on){$('#gHint').textContent='La cámara no está disponible: usa “Foto” o “Al azar”.'}$('#bCam').hidden=true;toast('La cámara en vivo no está disponible aquí: usa “Foto de la carta”')}
+$('#bCam').onclick=()=>{stopEmbed();G.open()};
 $('#fPhoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const t=decode(img,img.naturalWidth,img.naturalHeight);URL.revokeObjectURL(img.src);e.target.value='';t?show(resolve(t)):toast('No encontré un QR en la foto. Prueba más cerca y con luz.')};img.src=URL.createObjectURL(f)};
 $('#bRand').onclick=()=>{unlock();const a=allSongs();if(!a.length)return;stopEmbed();stopCam();const s=a[Math.random()*a.length|0];show({song:s,label:'Al azar · '+(s.src||'Mis canciones')})};
 $('#fManual').onsubmit=e=>{e.preventDefault();unlock();const t=$('#iManual').value;if(t.trim()){stopEmbed();show(resolve(t))}};
@@ -656,6 +721,56 @@ $('#modeNote').textContent=framed?'Aquí dentro de Claude la canción se abre en
 function renderSettings(){const row=(n,k,c)=>'<tr><td>'+esc(n)+'</td><td><code>'+esc(k)+'</code></td><td>'+c+'</td></tr>';$('#eds').innerHTML=Object.entries(OFF).map(([k,e])=>row(e.n,k,Object.keys(e.c).length)).join('')+EDS.map(e=>row(e.name,e.key,Object.keys(e.cards).length)).join('')+Object.entries(SKUS).map(([k,e])=>row(e.n+' (solo Spotify)',k,Object.keys(e.c).length)).join('');$('#mapCnt').textContent=Object.keys(maps).length+' cartas asignadas en este equipo.'}
 
 /* ---------- start ---------- */
+/* ---------- full-screen game: scan → flip → reveal ---------- */
+const G={on:false,
+ open(){if(framed){location.hash='jugar';return}location.hash='jugar';this.on=true;$('#game').hidden=false;document.body.style.overflow='hidden';this.mode();this.scan();unlock()},
+ close(){this.on=false;clip.stop();stopCam();$('#game').hidden=true;document.body.style.overflow='';$('#pPlay').hidden=true;$('#status').textContent='Escanea una carta'},
+ st(s){$('#game').dataset.st=s},
+ mode(){$('#gMode').textContent=srcMode==='sp'?(clipLen?'Spotify · '+clipLen+' s':'Spotify · completas'):clipLen?'Fragmentos de '+clipLen+' s':'Fragmentos de 30 s'},
+ scan(){clip.stop();this.st('scan');$('#gHint').textContent='Escanea el reverso de la siguiente carta';if(!stream)startCam()},
+ sub(t){$('#gS').textContent=t},
+ msg(title,text,btns){this.st('msg');$('#gMT').textContent=title;$('#gMS').textContent=text;$('#gMB').innerHTML='';(btns||[]).forEach(([l,f,cls])=>{const b=document.createElement('button');b.textContent=l;b.className=cls||'ghost';b.onclick=f;$('#gMB').append(b)})},
+ after(r){
+  if(!this.on)return;stopCam();
+  if(r.unknown){this.msg('Código no reconocido','Ese QR no es de una carta conocida.',[['Escanear otra',()=>this.scan(),'main']]);return}
+  if(r.missing){this.msg('Edición aún no cargada','Leí la carta ('+r.key+'), pero esta edición no está en la lista. Puedes asignarle la canción a mano.',[['Asignar canción',()=>this.close()],['Escanear otra',()=>this.scan(),'main']]);return}
+  const s=r.song;this.st('flip');this.mode();$('#gT').textContent='Da vuelta el teléfono';
+  const B=$('#gB');B.innerHTML='';const add=(l,f,cls)=>{const b=document.createElement('button');b.textContent=l;b.className=cls||'ghost';b.onclick=f;B.append(b);return b};
+  if(s.sp&&!s.title&&srcMode!=='sp'){this.sub('Esta edición solo suena con Spotify. Vincúlalo en Ajustes.');add('Abrir en Spotify',()=>open('https://open.spotify.com/track/'+s.sp,'_blank'),'main');add('Siguiente carta',()=>this.scan());return}
+  const tg=trig(),auto=unlocked&&(tg==='gyro'||tg==='cam');
+  if(auto){this.sub('Entonces la música empezará');add('Sonar ya',()=>{B.innerHTML='';clip.armed?clip.go():clip.ready.then(()=>clip.go())})}
+  else{$('#gT').textContent=tg==='count'?'Prepárate':'¿Listos?';this.sub(tg==='count'?'Toca y suena en 3 segundos.':'Toca para escuchar.');const b=add('Cargando…',()=>{b.remove();clip.arm()},'main');b.disabled=true;clip.ready.then(()=>{b.disabled=false;b.textContent='Escuchar'})}
+ },
+ playing(){if(!this.on)return;$('#gT').textContent='¿De qué año es?';this.sub('Cuando la vuelvas a dar vuelta, verás la respuesta.');const B=$('#gB');B.innerHTML='';const b=document.createElement('button');b.className='ghost';b.textContent='Revelar';b.onclick=()=>{clip.pause();clearTimeout(clip.timer);clip.left=0;revealSong(clip.s)};B.append(b)},
+ reveal(s){
+  if(!this.on)return;this.st('reveal');
+  const hues=['#b3122e','#5b2a86','#0f6b6b','#b4520c','#1d4e9e','#8a1c5c'];let h=0;for(const ch of s.title+s.artist)h=(h*31+ch.charCodeAt(0))>>>0;
+  const q=encodeURIComponent((s.artist+' '+s.title).trim());
+  const sp=s.sp?'https://open.spotify.com/track/'+s.sp:'https://open.spotify.com/search/'+q,ym=s.yt?'https://music.youtube.com/watch?v='+s.yt:'https://music.youtube.com/search?q='+q;
+  const c=$('#gCard');c.className='gcard';c.style.background=hues[h%hues.length];
+  c.innerHTML='<div class="art" id="gArt">♪</div><h2>'+esc(s.title)+'</h2><div class="who"><span class="yr">'+esc(s.year||'¿?')+'</span><span>'+esc(s.artist)+'</span></div>'+(s.off?'<div class="hint">Año según Spotify: si la carta dice otro, vale el de la carta.</div>':'')+
+   '<div class="more"><span style="width:100%;font-size:14px;opacity:.8">Escuchar completa:</span>'+(srcMode==='sp'?'<button id="gFull">En tu Spotify</button>':'')+'<a href="'+esc(sp)+'" target="_blank" rel="noopener">Spotify</a><a href="'+esc(ym)+'" target="_blank" rel="noopener">YouTube Music</a></div>'+
+   '<div class="ctl"><button id="gMore" aria-label="Más opciones" aria-expanded="false">···</button><button class="pp" id="gPP" aria-label="Escuchar otra vez">▶</button></div>';
+  $('#gMore').onclick=()=>{c.classList.toggle('open');$('#gMore').setAttribute('aria-expanded',c.classList.contains('open'))};
+  $('#gPP').onclick=()=>{clip.toggle();this.pp()};
+  if($('#gFull'))$('#gFull').onclick=()=>$('#bFullSp')?.click();
+  art(s).then(u=>{const a=$('#gArt');if(u&&a&&clip.s===s){a.style.backgroundImage='url("'+u+'")';a.textContent=''}});
+ },
+ pp(){const b=$('#gPP');if(!b)return;const on=!clip.paused&&clip.timer;b.textContent=on?'❚❚':'▶';b.setAttribute('aria-label',on?'Pausa':'Escuchar')}
+};
+async function art(s){
+ if(s._art)return s._art;
+ try{if(s.dz){const d=await jsonp('https://api.deezer.com/track/'+s.dz+'?output=jsonp');if(d&&d.album)return s._art=d.album.cover_big}
+  const d=await jsonp('https://api.deezer.com/search?output=jsonp&limit=5&q='+encodeURIComponent(s.artist+' '+s.title));const x=(d.data||[])[0];if(x)return s._art=x.album.cover_big}catch(e){}
+ return null;
+}
+$('#gX').onclick=()=>G.close();$('#gNext').onclick=()=>{clip.stop();G.scan()};
+$('#gRand').onclick=()=>$('#bRand').click();
+setInterval(()=>{if(G.on&&$('#game').dataset.st==='reveal')G.pp()},500);
+{const s0=show;show=r=>{s0(r);G.after(r)}}
+{const g0=clip.go;clip.go=function(){G.playing();return g0.apply(this,arguments)}}
+{const r0=revealSong;revealSong=s=>{r0(s);G.reveal(s)}}
+
 (async()=>{
  await SP.handleReturn();route();loadYT();
  try{const [a,b,c,d]=await Promise.all(['hitster','billboard','pool','latam'].map(n=>fetch('data/'+n+'.json').then(r=>r.json())));EDS=a;BB=b;POOL=c;LAT=d}catch(e){toast('No se pudieron cargar los datos')}
