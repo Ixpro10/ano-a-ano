@@ -110,19 +110,20 @@ textarea{width:100%;min-height:140px;font:14px ui-monospace,monospace;border-rad
 #game[data-st=scan] #gCam{display:block}
 #game h2{color:#fff}
 #gCam video{width:100%;height:100%;object-fit:cover}
-#gCam:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.35);-webkit-mask:linear-gradient(#000 0 0) exclude,linear-gradient(#000 0 0) center/min(66vw,320px) min(66vw,320px) no-repeat;mask:linear-gradient(#000 0 0) exclude,linear-gradient(#000 0 0) center/min(66vw,320px) min(66vw,320px) no-repeat}
-.gs-scan{position:relative;z-index:1}
-.frame{width:min(66vw,320px);aspect-ratio:1;position:relative;margin-top:-40px}
+#gCam:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.35);-webkit-mask:linear-gradient(#000 0 0) exclude,linear-gradient(#000 0 0) center/var(--S) var(--S) no-repeat;mask:linear-gradient(#000 0 0) exclude,linear-gradient(#000 0 0) center/var(--S) var(--S) no-repeat}
+#game{--S:min(58vw,280px)}
+#game .gs-scan{position:absolute;inset:0;z-index:1;padding:0}
+.frame{width:var(--S);height:var(--S);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 .frame i{position:absolute;width:48px;height:48px;border:3px solid #fff;filter:drop-shadow(0 0 8px var(--sun)) drop-shadow(0 0 14px var(--sun))}
 .frame i:nth-of-type(1){left:0;top:0;border-width:3px 0 0 3px}.frame i:nth-of-type(2){right:0;top:0;border-width:3px 3px 0 0}
 .frame i:nth-of-type(3){left:0;bottom:0;border-width:0 0 3px 3px}.frame i:nth-of-type(4){right:0;bottom:0;border-width:0 3px 3px 0}
-.frame .vinyl{position:absolute;inset:-15%;border-radius:50%;border:3px solid var(--red2);box-shadow:0 0 10px var(--red2),0 0 24px var(--red),inset 0 0 10px var(--red2);pointer-events:none}
+.frame .vinyl{position:absolute;inset:calc(-20.71% - 1.5px);box-sizing:border-box;border-radius:50%;border:3px solid var(--red2);box-shadow:0 0 10px var(--red2),0 0 24px var(--red),inset 0 0 10px var(--red2);pointer-events:none}
 .frame .vinyl:before,.frame .vinyl:after{content:"";position:absolute;border-radius:50%;border:1.5px solid rgba(255,77,109,.55)}
 .frame .vinyl:before{inset:5%}.frame .vinyl:after{inset:10%;border-color:rgba(255,77,109,.35)}
 .frame .vinyl b{position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,207,51,.9) 78%,transparent 86%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));animation:spin 3s linear infinite}
 @keyframes spin{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){.frame .vinyl b{animation:none}}
-.gs-scan p{font-size:20px;max-width:300px;margin:min(26vw,110px) auto 0;text-shadow:0 1px 6px #000}
+.gs-scan p{position:absolute;left:50%;transform:translateX(-50%);width:min(86vw,320px);top:calc(50% + var(--S)*.72 + 22px);font-size:20px;margin:0;text-shadow:0 1px 6px #000}
 .gs-scan .gbot{position:absolute;bottom:22px;left:0;right:0;display:flex;gap:10px;justify-content:center}
 #game .ghost{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;font-size:15px;min-height:44px;padding:8px 18px}
 .phone{width:min(46vw,210px);aspect-ratio:1/2.05;position:relative;perspective:900px;margin:auto 0}
