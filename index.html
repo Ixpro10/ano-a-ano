@@ -357,6 +357,15 @@ const au=new Audio();au.preload='auto';au.playsInline=true;
 let clipLen=store.get('len',15),ytStart=store.get('yts',45),isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),how=store.get('how',null)||'gyro',flip=store.get('flip',true),region=store.get('reg',null)||((navigator.language.split('-')[1]||'CL').toUpperCase()),srcMode=store.get('src','pv');if(how==='tap')how='gyro';const trig=()=>flip?how:'tap';
 const norm=x=>String(x||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\(.*?\)|\[.*?\]/g,'').replace(/[^a-z0-9]/g,'');
 function jsonp(url){return new Promise((ok,ko)=>{const cb='cb'+Math.random().toString(36).slice(2),t=document.createElement('script');const end=()=>{delete window[cb];t.remove();clearTimeout(to)};const to=setTimeout(()=>{end();ko('timeout')},7000);window[cb]=d=>{end();ok(d)};t.onerror=()=>{end();ko('err')};t.src=url+'&callback='+cb;document.head.append(t)})}
+/* Deezer: the new songs carry a Deezer track id; its 30 s preview link is fetched fresh (links expire). */
+async function deezer(s){
+ if(s.dz){const d=await jsonp('https://api.deezer.com/track/'+s.dz+'?output=jsonp');if(d&&d.preview)return d.preview}
+ if(!s.title)return null;
+ const first=String(s.artist).split(/ ft\.| feat|,| & | and | y | x /i)[0],T=norm(s.title),A=norm(first);
+ const d=await jsonp('https://api.deezer.com/search?output=jsonp&limit=15&q='+encodeURIComponent(first+' '+s.title));
+ const hit=(d.data||[]).find(x=>x.preview&&(norm(x.title).includes(T)||T.includes(norm(x.title)))&&(norm(x.artist.name).includes(A)||A.includes(norm(x.artist.name))));
+ return hit?hit.preview:null;
+}
 async function itunes(s){
  const first=String(s.artist).split(/ ft\.| feat|,| & | and | y | x /i)[0];
  const T=norm(s.title),A=norm(first);
@@ -435,7 +444,9 @@ function revealSong(s){
 }
 const clip={s:null,src:null,uri:null,mode:null,timer:null,left:0,paused:false,armed:false,job:0,off:null,
  prep(s){this.stop();this.s=s;this.src=null;this.uri=null;this.mode=null;const j=++this.job;
-  const pv=async()=>{if(s.pv){this.src=s.pv;this.mode='au';au.src=s.pv;au.load();dbg('Adelanto oficial (Spotify)');return true}if(!s.title)return false;try{const u=s._pv||(s._pv=await itunes(s));dbg('Adelanto Apple: '+(u?'encontrado':'no encontrado'));if(j===this.job&&u){this.src=u;this.mode='au';au.src=u;au.load();return true}}catch(e){dbg('Adelanto Apple: error '+e)}return false};
+  const pv=async()=>{if(s.pv){this.src=s.pv;this.mode='au';au.src=s.pv;au.load();dbg('Adelanto oficial (Spotify)');return true}const use=u=>{if(j!==this.job||!u)return false;this.src=u;this.mode='au';au.src=u;au.load();return true};
+   if(s.dz||s.title){try{const u=await deezer(s);dbg('Adelanto Deezer: '+(u?'encontrado':'no encontrado'));if(use(u))return true}catch(e){dbg('Adelanto Deezer: error '+e)}}
+   if(!s.title)return false;try{const u=s._pv||(s._pv=await itunes(s));dbg('Adelanto Apple: '+(u?'encontrado':'no encontrado'));if(use(u))return true}catch(e){dbg('Adelanto Apple: error '+e)}return false};
   this.ready=(async()=>{
    if(srcMode==='sp'){try{const u=s.sp?'spotify:track:'+s.sp:(s._sp||(s._sp=await SP.find(s)));dbg('Spotify: '+(u||'canción no encontrada'));if(j===this.job&&u){this.uri=u;this.mode='sp';dbg('Modo: sp');return}}catch(e){dbg('Spotify error: '+e);if(e==='login'||e==='premium')toast(spErr(e))}}
    if(srcMode==='yt'&&s.yt&&!isIOS){this.mode='yt';return}
