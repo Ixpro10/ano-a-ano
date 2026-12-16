@@ -655,14 +655,25 @@ const CARDCSS=`.k{flex:none;width:var(--s);height:var(--s);box-sizing:border-box
 .k.f .q{position:relative;width:50%;aspect-ratio:1;background:#fff;border-radius:8%;padding:calc(var(--s)*.03);box-sizing:content-box}
 .k.f .q svg{width:100%;height:100%;display:block}
 .k.f small{position:absolute;bottom:5%;width:100%;text-align:center;color:#6c6474;font-size:calc(var(--s)*.05);letter-spacing:.02em}
-.k.b{display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(var(--s)*.09) calc(var(--s)*.08);-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.k.b>div{width:100%}
+.k.b{display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(var(--s)*.06) calc(var(--s)*.08);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.k.b>div{width:100%;height:calc(var(--s)*.25);display:flex;align-items:center;justify-content:center;overflow:hidden;overflow-wrap:anywhere}
 .k.b .a{font-weight:700;font-size:calc(var(--s)*.085);line-height:1.15}
-.k.b .y{font-family:"Archivo Black",Arial Black,sans-serif;font-size:calc(var(--s)*.3);line-height:1;letter-spacing:-.02em}
+.k.b .y{height:auto!important;font-family:"Archivo Black",Arial Black,sans-serif;font-size:calc(var(--s)*.3);line-height:1;letter-spacing:-.02em}
 .k.b .t{font-style:italic;font-size:calc(var(--s)*.08);line-height:1.15}`;
-const fit=t=>String(t).length>34?' style="font-size:calc(var(--s)*.062)"':'';
+/* Fit text into its box on the card back: shrink and wrap until every line fits the width and all lines fit the height. */
+function wrapFit(text,measure,maxW,maxH,maxZ,minZ,lh){
+ const words=String(text??'').trim().split(/\s+/).filter(Boolean);
+ const wrap=z=>{const L=[];let cur='';for(const w of words){const tr=cur?cur+' '+w:w;if(!cur||measure(tr,z)<=maxW)cur=tr;else{L.push(cur);cur=w}}if(cur)L.push(cur);return L};
+ for(let z=maxZ;z>=minZ;z*=.94){const L=wrap(z);if(L.every(l=>measure(l,z)<=maxW)&&L.length*z*lh<=maxH)return{z,lines:L}}
+ const z=minZ,n=Math.max(1,Math.floor(maxH/(z*lh)));let L=wrap(z).slice(0,n+1);
+ if(L.length>n){L=L.slice(0,n);let l=L[n-1]+'…';while(l.length>1&&measure(l,z)>maxW)l=l.slice(0,-2)+'…';L[n-1]=l}
+ return{z,lines:L.map(l=>{while(l.length>1&&measure(l,z)>maxW)l=l.slice(0,-2)+'…';return l})};
+}
+const mctx=document.createElement('canvas').getContext('2d');
+const cssMeasure=font=>(s,z)=>{mctx.font=font+' 100px Archivo, Arial, sans-serif';return mctx.measureText(s).width/100*z*1.08};
+const fitHtml=(txt,font,maxZ)=>{const r=wrapFit(txt,cssMeasure(font),.84,.25,maxZ,.045,1.15);return '<div class="'+(font.includes('italic')?'t':'a')+'" style="font-size:calc(var(--s)*'+r.z.toFixed(4)+')">'+r.lines.map(esc).join('<br>')+'</div>'};
 const front=s=>'<div class="k f"><div class="q">'+qrSvg(cardUrl(s))+'</div><small>Año a Año</small></div>';
-const back=(s,i)=>{const [bg,fg]=PAL[i%PAL.length];return '<div class="k b" style="background:'+bg+';color:'+fg+'"><div class="a"'+fit(s.artist)+'>'+esc(s.artist)+'</div><div class="y">'+esc(s.year)+'</div><div class="t"'+fit(s.title)+'>'+esc(s.title)+'</div></div>'};
+const back=(s,i)=>{const [bg,fg]=PAL[i%PAL.length];return '<div class="k b" style="background:'+bg+';color:'+fg+'">'+fitHtml(s.artist,'700',.085)+'<div class="y">'+esc(s.year)+'</div>'+fitHtml(s.title,'italic 400',.08)+'</div>'};
 let cardMM=store.get('mm',65);
 function sheetHtml(L){
  const cols=Math.floor(202/(cardMM+2)),rows=Math.floor(289/(cardMM+2)),per=cols*rows,pages=[];
@@ -686,7 +697,7 @@ async function buildPdf(L,onProg){
  const cols=Math.floor(202/(S+G)),rows=Math.floor(289/(S+G)),per=cols*rows;
  const x0=(210-(cols*S+(cols-1)*G))/2,y0=(297-(rows*S+(rows-1)*G))/2;
  const pos=(i,mirror)=>{const r=Math.floor(i/cols),c=i%cols;return [x0+(mirror?cols-1-c:c)*(S+G),y0+r*(S+G)]};
- const fit=(txt,font,style,size,maxW,maxL)=>{let z=size,lines;do{doc.setFont(font,style);doc.setFontSize(z);lines=doc.splitTextToSize(txt,maxW);z-=.5}while(lines.length>maxL&&z>6);return lines};
+ const fit=(txt,style,maxZ)=>{doc.setFont('helvetica',style);const r=wrapFit(txt,(s,z)=>doc.getStringUnitWidth(s)*z,S*.84,S*.25,S*maxZ,S*.045,1.15);doc.setFontSize(r.z*pt);doc.setLineHeightFactor(1.15);return r};
  let first=true;
  for(let p=0;p<L.length;p+=per){
   const g=L.slice(p,p+per);
@@ -702,9 +713,10 @@ async function buildPdf(L,onProg){
   doc.addPage();
   g.forEach((s,i)=>{const [x,y]=pos(i,true),[bg,fg]=PAL[(p+i)%PAL.length];
    doc.setFillColor(...hex(bg));doc.roundedRect(x,y,S,S,S*.06,S*.06,'F');doc.setTextColor(...hex(fg));
-   const w=S*.84,a=fit(lat1(s.artist),'helvetica','bold',S*.085*pt,w,3);doc.text(a,x+S/2,y+S*.16,{align:'center',baseline:'top'});
+   const box=(r,top)=>{const h=r.lines.length*r.z*1.15,y1=y+top+(S*.25-h)/2;r.lines.forEach((l,k)=>doc.text(l,x+S/2,y1+r.z*1.15*k+r.z*.075,{align:'center',baseline:'top'}))};
+   box(fit(lat1(s.artist),'bold',.085),S*.06);
    doc.setFont('helvetica','bold');doc.setFontSize(S*.3*pt);doc.text(String(s.year),x+S/2,y+S*.5,{align:'center',baseline:'middle'});
-   const t=fit(lat1(s.title),'helvetica','italic',S*.08*pt,w,3);doc.setFont('helvetica','italic');doc.text(t,x+S/2,y+S*.86,{align:'center',baseline:'bottom'});
+   box(fit(lat1(s.title),'italic',.08),S*.69);
   });
   onProg&&onProg(Math.min(p+per,L.length),L.length);await new Promise(r=>setTimeout(r,0));
  }
