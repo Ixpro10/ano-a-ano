@@ -1,4 +1,4 @@
-# Año a Año
+# Hitparty
 
 App web compañera para juegos de cartas musicales de línea de tiempo.
 
